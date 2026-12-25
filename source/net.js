@@ -100,7 +100,7 @@ window.Net = {
     if (d.t === 'f') return this.as(s, () => s.fire()); if (d.t === 'a') return this.as(s, () => { const K = SKL[s.who]; if (ACTS[K.a].arc !== 0) s.slash(WEP[s.who][m.wpi].c); s.ring(m.x, m.y, 1.1, K.c, 260, 11); });
     if (d.t === 'ult') { UI.say(m.hw, 'ult'); UI.cut(m.hw, HULT[m.hw]); s.time.delayedCall(700, () => this.as(s, () => { s.charge = []; s.dark = s.add.rectangle(0, 0, 1, 1, 0, 0); const j = [In.jp, In.ap, In.pp]; s.ultHit(); [In.jp, In.ap, In.pp] = j; s.uhit = 0; })); return; }
     if (d.t === 's3') { s.ring(m.x, m.y, 2.2, SKL[m.hw].c, 420, 11); return; }
-    if (d.t === 'bh' && this.host) { if (!s.boss) return this.digest(s); if (d.b) { if (s.boss.st === 'dizzy') s.bossHit(); } else s.hitB(Math.min(30, d.n | 0)); return; }
+    if (d.t === 'bh' && this.host) { if (!s.boss) return this.digest(s); if (d.b) { if (!/ouch|drop/.test(s.boss.st)) { s.boss.st = 'dizzy'; s.bossHit(); } } else s.hitB(Math.min(30, d.n | 0)); return; }
     if (d.t === 'bd') return this.bossDown(s, d.n | 0);
     if (d.t === 'sh' && !this.host) { if (!/^(ball|lava|wave)$/.test(d.k)) return; const w = s.im(d.x, d.y, d.k, d.k === 'lava' ? .8 : 1).setDepth(8); s.shots.add(w); w.body.allowGravity = false; if (d.b) { const L = d.k === 'lava'; w.body.setCircle((L ? 18 : 10) * S, (L ? 12 : 5) * S, (L ? 12 : 5) * S); } else w.body.setSize(24 * S, 26 * S).setOffset(8 * S, 12 * S); w.body.setVelocity(d.vx, d.vy); w.ball = !!d.b; w.drop = d.d; w.life = d.l || 4; w.d = d.w; return; }
     if (d.t === 'w' && !s.over) { if (!s.goal) s.mkGoal(m.x, 11 * T); this.mute = 1; try { s.win(); } finally { this.mute = 0; } }

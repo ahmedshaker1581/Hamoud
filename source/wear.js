@@ -93,7 +93,7 @@ function drawWeapon(c, w, i) {
 const WI = w => Math.min(2, Save.d.wep[w] || 0);
 // بيحط السلاح على فريم: a = [x, y, زاوية, ورا؟]
 function putWep(c, a, w, i, img, sx, sy, sw, sh, k) {
-  const W = () => { c.save(); c.translate(a[0], a[1]); c.rotate(a[2] * Math.PI / 180); if (Math.cos(a[2] * Math.PI / 180) < 0) c.scale(1, -1); c.scale(1.02, 1.02); drawWeapon(c, w, i); c.restore(); };
+  const W = () => { c.save(); c.translate(a[0], a[1]); c.rotate(a[2] * Math.PI / 180); if (Math.cos(a[2] * Math.PI / 180) < 0) c.scale(1, -1); { const z = 1.02 * (a[4] || 1); c.scale(z, z); } drawWeapon(c, w, i); c.restore(); };
   if (a[3]) { W(); c.drawImage(img, sx, sy, sw, sh, 0, 0, FW, FH); return; }
   c.drawImage(img, sx, sy, sw, sh, 0, 0, FW, FH); W(); c.save(); el(c, a[0], a[1], 5.6); c.clip(); c.drawImage(img, sx, sy, sw, sh, 0, 0, FW, FH); c.restore();
 }
