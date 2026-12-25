@@ -158,7 +158,7 @@ class Play extends Phaser.Scene {
     this.mode === 'fly' ? this.flyPlayer(dt) : this.player(dt); this.pose(); this.xUpdate(dt, t); this.powers(dt); this.shots.getChildren().slice().forEach(w => { if (w.ball && ((w.life -= dt) < 0 || this.segs.some(s => w.x > s.x * T && w.x < (s.x + s.w) * T && w.y > s.top * T))) { this.fx.dust.explode(w.drop ? 12 : 5, w.x, w.y); if (w.drop) { this.fx.fire.explode(14, w.x, w.y); this.cameras.main.shake(80, .005); } w.destroy(); } }); if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0; if (this.arena) this.bossUpd(dt);
     this.hints.forEach(h => { if (!h.d && this.p.x > h.x) { h.d = 1; if (this.cp < 0 || h.t === 'boss') { const s = HINTS[h.t]; UI.toast(typeof s === 'function' ? s(this.who) : s); } } });
     this.checks.forEach(c => { if (!c.on && Math.abs(this.p.x - c.x) < 40 && Math.abs(this.p.y - c.y + 30) < 110) { c.on = true; this.cp = c.i; c.setTexture('check1'); Snd.fx('check'); this.fx.spark.explode(14, c.x, c.y - 72); if (this.hp < 3) { this.hp++; UI.hud(this); } } });
-    if (this.goal && !this.goal.lit && Math.abs(this.p.x - this.goal.x) < 38 && this.p.y > this.goal.y - 230) this.win();
+    if (this.goal && !this.goal.lit && Math.abs(this.p.x - this.goal.x) < 38 && this.p.y > this.goal.y - 230 && (!window.Net || Net.canWin(this))) this.win();
   }
   player(dt) {
     const p = this.p, b = p.body, K = SKL[this.who], A = ACTS[K.a], ground = b.blocked.down || b.touching.down; if (!ground || !b.touching.down) this.ride = null;
@@ -179,12 +179,13 @@ class Play extends Phaser.Scene {
     else if (slam) b.setVelocity(0, 860);
     else if (on && A.v) b.setVelocityX(this.face * A.v);
     else { const tv = dir * spd * (In.ax ? Math.max(.4, Math.min(1, Math.abs(In.ax) * 1.15)) : 1), ac = ground ? (dir ? 2200 : 2800) : (dir ? 1700 : 900); let v = b.velocity.x; if (Math.abs(v) > 640) v = Math.sign(v) * 640; const st = ac * dt * (this.ice && ground ? (dir ? .55 : .22) : 1); v = Math.abs(tv - v) <= st ? tv : v + Math.sign(tv - v) * st; b.setVelocityX(v); if (dir) this.face = dir; }
+    if (window.Net && Net.on) Net.tether(this, ground, dt);
     b.setAllowGravity(!fly);
     if (this.buf > 0 && this.coy > 0 && this.stun <= 0) { b.setVelocityY(-JUMP); this.buf = this.coy = 0; this.jumping = true; if (A.fly) this.act = 0; Snd.fx('jump'); this.fx.dust.explode(4, p.x, p.y + 38); this.squash(.86, 1.16); }
     if (this.jumping && !In.j && b.velocity.y < -240) { b.velocity.y = -240; this.jumping = false; }
     this.gl = GIRL(this.who) && !ground && In.j && b.velocity.y > 60 && !on; const mf = this.gl ? 120 : slam ? 900 : 850; if (b.velocity.y > mf) b.velocity.y = mf;
     if (p.y > WH + 60) this.pitfall();
-    this.look += (this.face * Math.min(110, this.vw * .13) - this.look) * Math.min(1, dt * 2.2); this.cameras.main.setFollowOffset(-this.look, this.vh > 600 ? 0 : 40);
+    this.look += (this.face * Math.min(110, this.vw * .13) - this.look) * Math.min(1, dt * 2.2); this.cameras.main.setFollowOffset(this.mate ? 0 : -this.look, this.vh > 600 ? 0 : 40);
   }
   actGo(K, A, ground, dir) {
     if (window.Net) Net.ev({ t: 'a' }); if (Math.random() < .22) UI.say(this.who, 'hit');

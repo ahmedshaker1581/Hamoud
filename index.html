@@ -91,6 +91,7 @@ h2{font-size:clamp(32px,8vw,48px);line-height:1.1}
 #lvw{display:flex;gap:10px;align-items:center;color:#fff;flex-wrap:wrap;justify-content:center}#lvn{color:var(--sun)}#lvb{width:150px;height:12px;border-radius:9px;background:#0006;border:2px solid #fff6;overflow:hidden;direction:rtl}#lvb i{display:block;height:100%;background:linear-gradient(90deg,#ffc93c,#ff7a2e)}
 @media(max-height:460px){#mods button{min-height:66px}#mods b{font-size:21px}#lvw{gap:8px;font-size:14px}.port [data-b=s]{}}
 #swn{color:#fff;text-align:right;direction:rtl;line-height:1;pointer-events:none;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}#swn small{display:block;font-size:13px;margin-bottom:3px}#swn b{font:400 25px/1 Lalezar;color:var(--sun)}@media(max-width:480px){#swn b{font-size:21px}#swn{-webkit-text-stroke-width:4px;margin-inline:-3px}#hud .sp{min-width:0}#hp i+i{margin-left:-9px!important}}
+[data-b=s]{grid-area:1/2}[data-b=u]{grid-area:2/1}[data-b=p]{grid-area:2/2}[data-b=a]{grid-area:3/1}[data-b=j]{grid-area:3/2}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="stage"></div>
@@ -98,7 +99,7 @@ h2{font-size:clamp(32px,8vw,48px);line-height:1.1}
 <div id="swn"><small>بدّل لـ</small><b></b></div><button class="ui" id="swi" data-do="swap" aria-label="بدّل الشخصية"><canvas data-k="next"></canvas></button>
 <button class="ui" data-do="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24" fill="#2a1a3e"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
 <div id="boss">الوحش<span><i></i></span></div><div id="cut"><div><canvas class="ch" data-k="cur" data-z="3" data-p="ult2"></canvas><b></b></div></div><div id="mhud" hidden></div><div id="note" role="status"></div><div id="film"><canvas></canvas><p></p><button class="btn">تخطي</button></div><div id="toast" role="status"></div><div id="banner"></div>
-<div id="pad"><div><div id="joy" aria-label="جويستيك الحركة"><i></i></div></div><div><i></i><div data-b="s" hidden><img id="s3i" alt=""><span id="s3l"></span><em id="s3c"></em></div><div data-b="u">قاضية</div><div data-b="p"><img id="powi" alt=""><span id="powl">نار</span></div><div data-b="a"><img id="acti" alt=""><span id="actl">اندفاع</span></div><div data-b="j">نطّ</div></div></div>
+<div id="pad"><div><div id="joy" aria-label="جويستيك الحركة"><i></i></div></div><div><div data-b="s" hidden><img id="s3i" alt=""><span id="s3l"></span><em id="s3c"></em></div><div data-b="u">قاضية</div><div data-b="p"><img id="powi" alt=""><span id="powl">نار</span></div><div data-b="a"><img id="acti" alt=""><span id="actl">اندفاع</span></div><div data-b="j">نطّ</div></div></div>
 <div id="load">ثواني...</div>
 <section class="scr" id="title"><h1>مغامرات حمودة<small>وأصحابه</small></h1>
 <div id="team" class="who" role="group" aria-label="اختار البطل"></div>
@@ -791,7 +792,7 @@ class Play extends Phaser.Scene {
     this.mode === 'fly' ? this.flyPlayer(dt) : this.player(dt); this.pose(); this.xUpdate(dt, t); this.powers(dt); this.shots.getChildren().slice().forEach(w => { if (w.ball && ((w.life -= dt) < 0 || this.segs.some(s => w.x > s.x * T && w.x < (s.x + s.w) * T && w.y > s.top * T))) { this.fx.dust.explode(w.drop ? 12 : 5, w.x, w.y); if (w.drop) { this.fx.fire.explode(14, w.x, w.y); this.cameras.main.shake(80, .005); } w.destroy(); } }); if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0; if (this.arena) this.bossUpd(dt);
     this.hints.forEach(h => { if (!h.d && this.p.x > h.x) { h.d = 1; if (this.cp < 0 || h.t === 'boss') { const s = HINTS[h.t]; UI.toast(typeof s === 'function' ? s(this.who) : s); } } });
     this.checks.forEach(c => { if (!c.on && Math.abs(this.p.x - c.x) < 40 && Math.abs(this.p.y - c.y + 30) < 110) { c.on = true; this.cp = c.i; c.setTexture('check1'); Snd.fx('check'); this.fx.spark.explode(14, c.x, c.y - 72); if (this.hp < 3) { this.hp++; UI.hud(this); } } });
-    if (this.goal && !this.goal.lit && Math.abs(this.p.x - this.goal.x) < 38 && this.p.y > this.goal.y - 230) this.win();
+    if (this.goal && !this.goal.lit && Math.abs(this.p.x - this.goal.x) < 38 && this.p.y > this.goal.y - 230 && (!window.Net || Net.canWin(this))) this.win();
   }
   player(dt) {
     const p = this.p, b = p.body, K = SKL[this.who], A = ACTS[K.a], ground = b.blocked.down || b.touching.down; if (!ground || !b.touching.down) this.ride = null;
@@ -812,12 +813,13 @@ class Play extends Phaser.Scene {
     else if (slam) b.setVelocity(0, 860);
     else if (on && A.v) b.setVelocityX(this.face * A.v);
     else { const tv = dir * spd * (In.ax ? Math.max(.4, Math.min(1, Math.abs(In.ax) * 1.15)) : 1), ac = ground ? (dir ? 2200 : 2800) : (dir ? 1700 : 900); let v = b.velocity.x; if (Math.abs(v) > 640) v = Math.sign(v) * 640; const st = ac * dt * (this.ice && ground ? (dir ? .55 : .22) : 1); v = Math.abs(tv - v) <= st ? tv : v + Math.sign(tv - v) * st; b.setVelocityX(v); if (dir) this.face = dir; }
+    if (window.Net && Net.on) Net.tether(this, ground, dt);
     b.setAllowGravity(!fly);
     if (this.buf > 0 && this.coy > 0 && this.stun <= 0) { b.setVelocityY(-JUMP); this.buf = this.coy = 0; this.jumping = true; if (A.fly) this.act = 0; Snd.fx('jump'); this.fx.dust.explode(4, p.x, p.y + 38); this.squash(.86, 1.16); }
     if (this.jumping && !In.j && b.velocity.y < -240) { b.velocity.y = -240; this.jumping = false; }
     this.gl = GIRL(this.who) && !ground && In.j && b.velocity.y > 60 && !on; const mf = this.gl ? 120 : slam ? 900 : 850; if (b.velocity.y > mf) b.velocity.y = mf;
     if (p.y > WH + 60) this.pitfall();
-    this.look += (this.face * Math.min(110, this.vw * .13) - this.look) * Math.min(1, dt * 2.2); this.cameras.main.setFollowOffset(-this.look, this.vh > 600 ? 0 : 40);
+    this.look += (this.face * Math.min(110, this.vw * .13) - this.look) * Math.min(1, dt * 2.2); this.cameras.main.setFollowOffset(this.mate ? 0 : -this.look, this.vh > 600 ? 0 : 40);
   }
   actGo(K, A, ground, dir) {
     if (window.Net) Net.ev({ t: 'a' }); if (Math.random() < .22) UI.say(this.who, 'hit');
@@ -1091,12 +1093,12 @@ Object.assign(Play.prototype, {
     if (M === 'lava') { const g = this.lava = { x: -260, im: this.add.rectangle(0, 0, 1600, 1600, 0xff4a10, .95).setOrigin(1, .5).setDepth(12.2), e: this.im(0, 0, 'light', 3.2).setTint(0xffb03a).setBlendMode('ADD').setDepth(12.3), f: [] }; for (let i = 0; i < 9; i++) g.f.push(this.im(0, 0, 'flame', 1.1).setDepth(12.25).setAngle(90)); }
     UI.modeHud(this); if (window.Net) Net.join(this);
   },
-  mkPet() { if (this.pet) this.pet.destroy(); const q = this.pet = this.im(this.p.x - 60, this.p.y - 40, 'pet_' + this.who + '0', .72).setDepth(9.6); q.k = this.who; q.cd = 2; q.st = 0; this.tweens.add({ targets: q, scale: { from: .1 / S, to: .72 / S }, duration: 260, ease: 'back.out' }); },
+  mkPet() { if (this.pet) this.pet.destroy(); const q = this.pet = this.im(this.p.x - 60, this.p.y - 40, 'pet_' + this.who + '0', 1.35).setDepth(9.6); q.k = this.who; q.cd = 2; q.st = 0; this.tweens.add({ targets: q, scale: { from: .1 / S, to: 1.35 / S }, duration: 260, ease: 'back.out' }); },
   // المرافق: بيمشي وراك، يلم الفوانيس، ويهاجم أقرب وحش
   petUpd(dt, t) {
     const q = this.pet, p = this.p; if (!q || !q.active) return; if (q.k !== this.who) return this.mkPet(); q.setTexture('pet_' + q.k + (Math.floor(t * 9) % 2)); q.cd -= dt; const strong = hlv(q.k) >= 5;
     if (q.st === 1) { const e = q.e; if (!e || !e.alive || e.hid) { q.st = 0; return; } const a = Math.atan2(e.y - q.y, e.x - q.x), d = Math.hypot(e.x - q.x, e.y - q.y); q.x += Math.cos(a) * 520 * dt; q.y += Math.sin(a) * 520 * dt; q.setFlipX(Math.cos(a) < 0); this.fx[q.k === 'hamo' ? 'fire' : 'gold'].emitParticleAt(q.x, q.y, 1); if (q.k === 'hamo' && d < 130) { q.st = 0; q.cd = strong ? 2 : 3.4; const f = Math.cos(a) < 0 ? -1 : 1; Snd.fx('fist'); for (let i = 0; i < 9; i++) this.time.delayedCall(i * 28, () => { if (!q.active || this.over) return; const o = this.im(q.x + f * 16, q.y + 2, 'light', .16).setTint(i % 2 ? 0xff7a1f : 0xffd25e).setBlendMode('ADD').setDepth(10.4); this.tweens.add({ targets: o, x: q.x + Math.cos(a) * 135, y: q.y + Math.sin(a) * 135 + (Math.random() - .5) * 26, scale: .62 / S, alpha: { from: 1, to: 0 }, duration: 300, onComplete: () => o.destroy() }); this.fx.fire.emitParticleAt(q.x + Math.cos(a) * i * 13, q.y + Math.sin(a) * i * 13, 2); }); this.time.delayedCall(150, () => { for (const v of this.en.slice()) if (v.alive && !v.hid && Math.hypot(v.x - e.x, v.y - e.y) < 60) this.hitE(v, f, strong ? 2 : 1); }); return; } if (d < 26) { this.hitE(e, Math.sign(Math.cos(a)) || 1, strong ? 2 : 1); this.ring(q.x, q.y, .8, 0xffffff, 240); q.st = 0; q.cd = strong ? 2 : 3.4; } return; }
-    const tx = p.x - this.face * 50, ty = p.y - 46 + Math.sin(t * 3) * 7; q.x += (tx - q.x) * Math.min(1, dt * 5); q.y += (ty - q.y) * Math.min(1, dt * 5); q.setFlipX(this.face < 0);
+    const tx = p.x - this.face * 72, ty = p.y - 52 + Math.sin(t * 3) * 7; q.x += (tx - q.x) * Math.min(1, dt * 5); q.y += (ty - q.y) * Math.min(1, dt * 5); q.setFlipX(this.face < 0);
     if (this.mode === 'race') return; for (const i of this.items.getChildren()) if (i.kind === 'coin' && i.active && Math.hypot(i.x - q.x, i.y - q.y) < 62) { this.take(i); break; }
     if (q.cd <= 0) { let b = null, bd = 240; for (const e of this.en) if (e.alive && !e.hid && !e.fz) { const d = Math.hypot(e.x - q.x, e.y - q.y); if (d < bd) { bd = d; b = e; } } if (b) { q.st = 1; q.e = b; } else q.cd = .3; }
   },
@@ -1250,11 +1252,11 @@ window.Net = {
   },
   opened(c) { if (this.on) return; clearTimeout(this.fb); this.c = c; this.on = true; this.slow = c instanceof Relay; this.rl.forEach(q => { if (q !== c) q.close(); }); document.body.classList.add('co'); this.send({ t: 'hi', w: Save.d.who, f: Save.d.fit[Save.d.who] || 0, p: WI(Save.d.who) }); Snd.fx('win'); this.say(this.host ? 'صاحبك دخل! اختار مرحلة وابدأوا' : 'دخلت! استنى صاحبك يختار المرحلة'); $('#cgo').hidden = !this.host; },
   lost() { if (!this.on) return; this.on = false; this.c = null; document.body.classList.remove('co'); const s = UI.scene(); if (s && s.mate) { s.mate.destroy(); s.mate = null; } UI.toast('صاحبك خرج. كمّل لوحدك'); this.say('صاحبك خرج'); $('#cgo').hidden = true; },
-  stop() { this.on = false; this.fbd = 0; clearTimeout(this.fb); this.rl.forEach(q => q.close()); this.rl = []; document.body.classList.remove('co'); try { this.c && this.c.close(); this.peer && this.peer.destroy(); } catch (e) {} this.c = this.peer = null; $('#cbox').hidden = true; $('#cgo').hidden = true; },
+  stop() { this.on = false; this.fbd = 0; clearTimeout(this.fb); this.rl.forEach(q => q.close()); this.rl = []; document.body.classList.remove('co'); try { const s = UI.scene(); if (s && s.mate) { s.mate.destroy(); s.mate = null; } this.c && this.c.close(); this.peer && this.peer.destroy(); } catch (e) {} this.c = this.peer = null; $('#cbox').hidden = true; $('#cgo').hidden = true; },
   send(d) { if (this.c && this.c.open) this.c.send(d); }, ev(d) { if (this.on && !this.mute && UI.scene().mate) this.send(d); },
   // بداية المرحلة عند الاتنين
   go(lv) { this.dead = new Set(); if (this.on && this.host) this.send({ t: 'go', lv, df: Save.d.diff, day: LEVELS[MODE.day].key }); },
-  join(s) { s.mate = null; s.down = 0; if (!this.on) return; this.dead = this.dead || new Set(); this.sq = 0; this.shots = new WeakSet(); this.mkMate(s); },
+  join(s) { s.mate = null; s.camt = null; s.lock = 0; s.wt2 = s.wtm = s.gw = s.lg = 0; s.down = 0; if (!this.on) return; this.dead = this.dead || new Set(); this.sq = 0; this.shots = new WeakSet(); this.mkMate(s); },
   async mkMate(s) {
     const h = this.him || { w: 'loly', f: 0, p: 0 }, k = h.w + '_' + h.f + '_' + h.p; if (!s.textures.exists(k)) { const b = BASE(h.w, h.f), had = !!IMG[b]; await loadArt([b]); IMG[k] = composeHero(h.w, h.f, h.p); if (!had) delete IMG[b]; heroTex(s, k); UI.made = [...new Set([...(UI.made || []), k])]; } if (UI.scene() !== s || !this.on || !s.p) return;
     if (s.mate) s.mate.destroy(); const m = s.mate = s.physics.add.sprite(s.p.x - 30, s.p.y, k, 'idle0').setOrigin(.5, OY).setScale(1 / HS).setDepth(8.8); m.body.allowGravity = false; m.body.setSize(28 * HS, 64 * HS).setOffset(86 * HS, 88 * HS); Object.assign(m, { key: k, hw: h.w, wpi: h.p, tx: m.x, ty: m.y, face: 1, hp: 3, an: 'idle', seen: 0 }); m.tag = s.add.text(m.x, m.y - 90, HEROES[h.w].n, { fontFamily: 'Lalezar', fontSize: '40px', color: HEROES[h.w].c, stroke: INK, strokeThickness: 9 }).setOrigin(.5).setScale(.42).setDepth(20); m.once('destroy', () => m.tag.destroy());
@@ -1262,11 +1264,22 @@ window.Net = {
   // بننفّذ حركة الصاحب بنفس كود البطل، بس من مكانه هو
   as(s, f) { const m = s.mate; if (!m) return; const o = [s.p, s.who, s.face, Save.d.wep, s.pcd, s.cast, s.act, s.cd, s.slam, s.shk]; this.mute = 1; s.p = m; s.who = m.hw; s.face = m.face; Save.d.wep = { ...o[3], [m.hw]: m.wpi }; try { f(); } finally { [s.p, s.who, s.face, Save.d.wep, s.pcd, s.cast, s.act, s.cd, s.slam, s.shk] = o; this.mute = 0; } },
   tick(s, dt) {
-    if (!this.on) return; if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.p.body.reset(s.mate ? s.mate.tx : s.safe.x, (s.mate ? Math.min(s.mate.ty, 480) : s.safe.y - 60)); s.p.setVisible(true); s.hp = Math.max(3, dif().hp - 1); s.inv = 3; UI.hud(s); } }
-    const m = s.mate; if (m && m.active) { const d = Math.hypot(m.tx - m.x, m.ty - m.y); if (d > 260) m.setPosition(m.tx, m.ty); else { const k = Math.min(1, dt * (this.slow ? 10 : 16)); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; } m.body.velocity.set(0, 0); m.setFlipX(m.face < 0); const an = m.key + '-' + m.an; if (s.anims.exists(an)) m.play(an, true); m.tag.setPosition(m.x, m.y - 92); m.setAlpha(m.gone ? .35 : 1); }
-    this.sq -= dt; if (this.sq <= 0 && s.p && s.p.anims.currentAnim) { this.sq = this.slow ? .09 : .05; const B = s.boss, o = { t: 'p', x: Math.round(s.p.x), y: Math.round(s.p.y), f: s.face, a: s.p.anims.currentAnim.key.split('-')[1], h: s.hp, g: s.down > 0 ? 1 : 0 }; if (this.host && s.arena) o.b = B && B.active ? [Math.round(B.x), Math.round(B.y), Math.round(B.angle), B.st, B.hp, B.max, B.dir, +B.t.toFixed(2)] : 0; this.send(o); }
+    if (!this.on) { if (s.camt) { s.camt.destroy(); s.camt = null; s.cameras.main.startFollow(s.p, false, .12, .09); } return; } if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.p.body.reset(s.mate ? s.mate.tx : s.safe.x, (s.mate ? Math.min(s.mate.ty, 480) : s.safe.y - 60)); s.p.setVisible(true); s.hp = Math.max(3, dif().hp - 1); s.inv = 3; UI.hud(s); } }
+    const m = s.mate; if (m && m.active) { const d = Math.hypot(m.tx - m.x, m.ty - m.y); if (d > 260) m.setPosition(m.tx, m.ty); else { const k = Math.min(1, dt * (this.slow ? 10 : 16)); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; } m.body.velocity.set(0, 0); m.setFlipX(m.face < 0); const an = m.key + '-' + m.an; if (s.anims.exists(an)) m.play(an, true); m.tag.setPosition(m.x, m.y - 92); m.setVisible(true).setAlpha(m.gone ? .35 : 1); if (!this.free(s)) { if (!s.camt) { s.camt = s.add.zone(s.p.x, s.p.y, 2, 2); s.cameras.main.startFollow(s.camt, false, .12, .09); } const me = s.down > 0 ? m : s.p, dx = Math.max(-1, Math.min(1, (m.x - me.x) / (this.gap(s) + 260))) * (this.gap(s) + 260); s.camt.setPosition(me.x + dx / 2, me.y * .65 + Math.max(me.y - 260, Math.min(me.y + 260, m.y)) * .35); } } else if (s.camt) { s.camt.destroy(); s.camt = null; s.cameras.main.startFollow(s.p, false, .12, .09); }
+    this.sq -= dt; if (this.sq <= 0 && s.p && s.p.anims.currentAnim) { this.sq = this.slow ? .09 : .05; const B = s.boss, o = { t: 'p', x: Math.round(s.p.x), y: Math.round(s.p.y), f: s.face, a: s.p.anims.currentAnim.key.split('-')[1], h: s.hp, v: Math.round(s.vw), g: s.down > 0 ? 1 : 0 }; if (this.host && s.arena) o.b = B && B.active ? [Math.round(B.x), Math.round(B.y), Math.round(B.angle), B.st, B.hp, B.max, B.dir, +B.t.toFixed(2)] : 0; this.send(o); }
     if (this.host && s.boss) s.shots.getChildren().forEach(w => { if (!this.shots.has(w)) { this.shots.add(w); this.send({ t: 'sh', x: w.x, y: w.y, vx: w.body.velocity.x, vy: w.body.velocity.y, k: w.texture.key, b: w.ball ? 1 : 0, d: w.drop ? 1 : 0, l: w.life || 0, w: w.d || 0 }); } });
   },
+  // الاتنين على نفس الشاشة: اللي قدّام بيستنى، ولو طوّل صاحبه بيتشد جنبه
+  free(s) { const m = s.mate; return !m || !m.active || /race|fly/.test(s.mode || ''); },
+  gap(s) { return Math.max(300, Math.min(s.vw, s.mate.v || 550) - 150); },
+  tether(s, ground, dt) {
+    if (this.free(s) || s.down > 0) return; const m = s.mate, b = s.p.body, d = s.p.x - m.tx, lim = this.gap(s), far = Math.abs(d) >= lim, sg = Math.sign(d); if (ground) s.lock = far ? sg : 0; if (s.lock && Math.sign(b.velocity.x) === s.lock) b.setVelocityX(0);
+    if (far && d > 0 && !m.gone) { s.wt2 = (s.wt2 || 0) + dt; if (s.wt2 > .5 && !(s.wtm > s.time_)) { s.wtm = s.time_ + 5; UI.toast('استنى صاحبك!'); } if (s.wt2 > 7) { s.wt2 = 0; this.send({ t: 'pl', x: Math.round(s.safe.x), y: Math.round(s.safe.y) }); } } else s.wt2 = 0;
+    if (Math.abs(d) > lim + 420 && d < 0) { s.lg = (s.lg || 0) + dt; if (s.lg > 1.2) { s.lg = 0; this.pull(s, m.tx, m.ty - 30); } } else s.lg = 0;
+  },
+  pull(s, x, y) { if (s.over || s.down > 0) return; s.fx.spark.explode(16, s.p.x, s.p.y); s.p.body.reset(x, Math.min(y, 480)); s.inv = Math.max(s.inv, 2); s.ring(x, y, 1.6, 0xffffff, 380); UI.toast('صاحبك شدّك جنبه'); },
+  // المرحلة بتخلص لما الاتنين يوصلوا
+  canWin(s) { if (!this.on || this.free(s)) return true; const m = s.mate, ok = !m.gone && s.down <= 0 && Math.abs(m.tx - s.goal.x) < 150; if (!ok && !(s.gw > s.time_)) { s.gw = s.time_ + 4; UI.toast('استنى صاحبك يوصل للفانوس عشان تخلصوا سوا'); } return ok; },
   // الموت مع صاحبك: بترجع جنبه بعد 3 ثواني
   down(s) { if (!this.on || !s.mate) return false; if (s.down > 0) return true; s.down = 3; s.hp = 0; s.inv = 99; s.p.setVisible(false); s.p.body.reset(s.safe.x, s.safe.y - 60); Snd.fx('die'); UI.toast('صاحبك بيكمّل، وهترجع جنبه حالًا'); return true; },
   near(s, x) { const m = s.mate; if (!this.on || !m || m.gone) return s.p; if (s.down > 0) return m; return Math.abs(m.x - x) < Math.abs(s.p.x - x) ? m : s.p; },
@@ -1277,7 +1290,8 @@ window.Net = {
     if (d.t === 'hi') { if (!HEROES[d.w]) return; this.him = { w: d.w, f: Math.max(0, Math.min(4, d.f | 0)), p: Math.max(0, Math.min(2, d.p | 0)) }; if (live) this.mkMate(s); return; }
     if (d.t === 'go') { if (this.host || !LEVELS[d.lv]) return; Save.d.diff = Math.max(0, Math.min(3, d.df | 0)); this.dead = new Set(); this.bs = null; UI.lv = d.lv; UI.start(d.lv); return; }
     if (d.t === 'c1') { UI.toast('صاحبك جاهز'); return; } if (!live || !m) return;
-    if (d.t === 'p') { m.tx = +d.x || 0; m.ty = +d.y || 0; m.face = d.f < 0 ? -1 : 1; m.an = String(d.a); m.gone = d.g; if (!this.host && d.b !== undefined) { if (d.b && !s.boss && s.arena && !s.goal) { s.arena.on = true; s.bossStart(); } this.bs = d.b || null; } return; }
+    if (d.t === 'p') { m.tx = +d.x || 0; m.ty = +d.y || 0; m.face = d.f < 0 ? -1 : 1; m.an = String(d.a); m.gone = d.g; m.v = Math.max(300, Math.min(2000, +d.v || 550)); if (!this.host && d.b !== undefined) { if (d.b && !s.boss && s.arena && !s.goal) { s.arena.on = true; s.bossStart(); } this.bs = d.b || null; } return; }
+    if (d.t === 'pl') { this.pull(s, +d.x || m.tx, (+d.y || 500) - 60); return; }
     if (d.t === 'k') { this.dead.add(d.id); const e = s.en.find(q => q.id === d.id); if (e && e.alive) { this.mute = 1; s.quiet = 1; try { s.kill(e, 1); } finally { this.mute = 0; s.quiet = 0; } } return; }
     if (d.t === 'c') { const c = s.crates.get(d.k); if (c && c.active) { this.mute = 1; try { s.smash(c); } finally { this.mute = 0; } } return; }
     if (d.t === 'f') return this.as(s, () => s.fire()); if (d.t === 'a') return this.as(s, () => { const K = SKL[s.who]; if (ACTS[K.a].arc !== 0) s.slash(WEP[s.who][m.wpi].c); s.ring(m.x, m.y, 1.1, K.c, 260, 11); });
