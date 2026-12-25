@@ -50,7 +50,8 @@ const THEMES = [
   { sky: ['#e87a2a', '#ffc24a', '#fff2b0'], far: '#c8822a', mid: '#a5641c', near: '#7a4612', dirt: '#c88a34', dirtD: '#a26c22', dirtL: '#e8ac54', top: '#fff0b0', topD: '#e0b04a', pit: '#ffb82e', kind: 'castle', b: 8, sun: 1, fx: 'leaf', gl: 0xffd24a },
   { sky: ['#1a0a48', '#5a28a8', '#ff8ac8'], far: '#5a2f9a', mid: '#42207c', near: '#2a1458', dirt: '#6a3f9a', dirtD: '#52307c', dirtL: '#8856ba', top: '#ff8ad0', topD: '#c84a98', pit: '#6a4aff', kind: 'souk', b: 8, night: 1, gl: 0xff9ad8 },
   { sky: ['#0f4a5a', '#38a8a8', '#d8ffe0'], far: '#3a9a98', mid: '#267a7a', near: '#155458', dirt: '#6a6a9a', dirtD: '#52527c', dirtL: '#8686b8', top: '#8af0c8', topD: '#3ab088', pit: '#5ad8f0', kind: 'falls', b: 6, fx: 'bubbles', gl: 0xc08aff },
-  { sky: ['#060420', '#2a1468', '#c84ac0'], far: '#4a2f98', mid: '#38207c', near: '#281660', dirt: '#3f2f88', dirtD: '#2e2068', dirtL: '#5a48aa', top: '#ffe06a', topD: '#c89a2a', pit: '#ff7ad8', kind: 'clouds', b: 4, night: 1, gl: 0xffd84a }
+  { sky: ['#060420', '#2a1468', '#c84ac0'], far: '#4a2f98', mid: '#38207c', near: '#281660', dirt: '#3f2f88', dirtD: '#2e2068', dirtL: '#5a48aa', top: '#ffe06a', topD: '#c89a2a', pit: '#ff7ad8', kind: 'clouds', b: 4, night: 1, gl: 0xffd84a },
+  { sky: ['#030108', '#1a0630', '#7a0f3a'], far: '#240a3a', mid: '#180628', near: '#0c0318', dirt: '#2f1f42', dirtD: '#20142f', dirtL: '#46305e', top: '#c02a5a', topD: '#7a1438', pit: '#7a1aff', kind: 'castle', b: 5, fx: 'ember', gl: 0xb04aff }
 ];
 
 function mkTex(tx, key, w, h, k, draw, shade) { if (tx.exists(key)) return; const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const c = cv.getContext('2d'); c.scale(k, k); c.save(); draw(c, w, h); c.restore(); if (shade) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = lg(c, 0, 0, w * .75, h, 'rgba(255,255,255,.26)', 'rgba(255,255,255,0)', 'rgba(50,5,70,.34)'); c.fillRect(0, 0, w, h); } tx.addCanvas(key, cv); }
@@ -59,8 +60,8 @@ function heroTex(scene, key) { if (scene.textures.exists(key)) return; cutTex(sc
   mkA('idle', HERO.slice(0, 5), 7, -1); mkA('run', HERO.slice(5, 15), 20, -1); mkA('jump', ['jump0', 'jump1'], 10, 0); mkA('fall', ['jump2'], 1, -1); mkA('glide', ['last'], 1, -1); mkA('act', ['act0', 'act1', 'act2', 'act3', 'act4'], 20, 0); mkA('cast', ['cast0', 'cast1', 'cast2'], 14, 0); mkA('hurt', ['hurt'], 1, -1); mkA('win', ['vic', 'vic', 'vic', 'idle1'], 4, -1); mkA('ultc', ['ult0', 'ult0', 'ult1'], 5, 0); mkA('ultr', ['ult2'], 1, -1); }
 const EF = ['w0', 'w1', 'w2', 'w3', 'h0', 'h1', 's0', 's1', 'f0', 'f1', 'd0', 'd1', 'r0', 'r1', 'g0', 'g1', 'p0', 'p1'];
 // وحوش المرحلة بتتحمّل لوحدها عشان الذاكرة
-async function monsters(scene, lv) { await loadArt(['e' + lv, 'b' + lv]); cutTex(scene.textures, 'e' + lv, IMG['e' + lv], EW * S, EH * S, 6, EF); cutTex(scene.textures, 'b' + lv, IMG['b' + lv], 200 * BSC, 180 * BSC, 4, ['w0', 'w1', 'w2', 'w3', 'a0', 'a1', 'z']); }
-function dropMonsters(scene, lv) { for (let i = 0; i < LEVELS.length; i++) if (i !== lv) for (const k of ['e', 'b']) if (scene.textures.exists(k + i)) { scene.textures.remove(k + i); delete IMG[k + i]; } }
+async function monsters(scene, lv) { lv = LEVELS[lv].art ?? lv; await loadArt(['e' + lv, 'b' + lv]); cutTex(scene.textures, 'e' + lv, IMG['e' + lv], EW * S, EH * S, 6, EF); cutTex(scene.textures, 'b' + lv, IMG['b' + lv], 200 * BSC, 180 * BSC, 4, ['w0', 'w1', 'w2', 'w3', 'a0', 'a1', 'z']); }
+function dropMonsters(scene, lv) { lv = LEVELS[lv].art ?? lv; for (let i = 0; i < LEVELS.length; i++) if (i !== lv) for (const k of ['e', 'b']) if (scene.textures.exists(k + i)) { scene.textures.remove(k + i); delete IMG[k + i]; } }
 function makeTextures(scene) {
   const tx = scene.textures;
   const mk = (key, w, h, draw) => mkTex(tx, key, w, h, S, draw, !/^(dot|puff|conf|glow|bubble|spin|chip|shard|coin|hamo|loly|fist|twister|flame|meteor|bolt|tsunami|beam|orb|ring|slash|magic|ray|plankc|cloudd|light|shaft|mist|bub|fgleaf|gcry|icecube|disc)$/.test(key));
