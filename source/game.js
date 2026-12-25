@@ -93,6 +93,7 @@ class Play extends Phaser.Scene {
     // كاميرا
     this.fit(); this.cameras.main.startFollow(p, false, .12, .09); this.cameras.main.centerOn(sx, sy); this.cameras.main.fadeIn(350, 20, 10, 30);
     this.events.once('shutdown', () => { this.checks = []; });
+    this.tag = this.add.text(p.x, p.y - 92, HNAME(this.who) || HEROES[this.who].n, { fontFamily: 'Lalezar', fontSize: '40px', color: HEROES[this.who].c, stroke: INK, strokeThickness: 9 }).setOrigin(.5).setScale(.58).setDepth(20).setVisible(!this.demo); this.tagW = this.who;
     if (this.demo) { p.setVisible(false); this.sh.setVisible(false); this.cameras.main.stopFollow(); this.camx = 500; }
     else { UI.hud(this); Snd.play(ti); if (this.cp < 0 && !this.t0) UI.banner(L.name, L.mode ? L.t : TALE[this.own[0]].t + ' · ' + (this.own[1] + 1) + ' من 3'); }
     this.scenery(tn); this.xCreate(); if (!this.demo) { this.cCreate(); if (this.cp < 0 && !this.t0) this.time.delayedCall(700, () => UI.say(this.who, 'go')); }
@@ -223,6 +224,7 @@ class Play extends Phaser.Scene {
     if (p.angle && !(this.act > 0)) p.setAngle(0); if (this.over) a = gr ? 'win' : 'fall'; else if (this.stun > 0) a = 'hurt'; else if (this.uhit > 0) a = 'ultr'; else if (this.cast > 0) a = 'cast'; else if (this.act > 0) a = 'act'; else if (this.gl) a = 'glide'; else if (!gr && this.air > .05) a = b.velocity.y < 0 ? 'jump' : 'fall'; else if (Math.abs(b.velocity.x - (this.ride ? this.ride.body.velocity.x : 0) * 0) > 40) a = 'run';
     p.play(SK(k) + '-' + a, true); p.setFlipX(this.face < 0); p.anims.timeScale = a === 'run' ? Math.max(.5, Math.abs(b.velocity.x) / 280) : a === 'act' ? .25 / ACTS[SKL[k].a].t : 1;
     p.setAlpha(this.inv > 0 && this.stun <= 0 ? (Math.floor(this.time_ * 16) % 2 ? .35 : 1) : 1); p.setTint(this.turbo > 0 ? [0xffffff, 0xeaffb0][Math.floor(this.time_ * 12) % 2] : 0xffffff);
+    if (this.tag && !this.demo) { if (this.tagW !== this.who) { this.tagW = this.who; this.tag.setText(HNAME(this.who) || HEROES[this.who].n).setColor(HEROES[this.who].c); } const m = this.mate, up = m && m.active && Math.abs(m.x - p.x) < 70 && Math.abs(m.y - p.y) < 40 ? 20 : 0; this.tup = (this.tup || 0) + (up - (this.tup || 0)) * .2; this.tag.setPosition(p.x, p.y - 92 - this.tup).setVisible(p.visible && !(this.down > 0)); }
     if (this.hlight) this.hlight.setPosition(p.x, p.y); this.bub.setVisible(this.shield).setPosition(p.x, p.y + 6).setScale((1 + Math.sin(this.time_ * 5) * .03) / S);
     const sp = false; this.spin.setVisible(sp); if (sp) { this.spin.setPosition(p.x, p.y + 10).setFlipX(Math.floor(this.time_ * 22) % 2 === 0).setFlipY(Math.floor(this.time_ * 11) % 2 === 0); }
     let gy = 9999; for (const s of this.segs) if (p.x > s.x * T && p.x < (s.x + s.w) * T && s.top * T >= p.y + 30) gy = s.top * T; const d = gy - p.y - 38; this.sh.setVisible(gy < 9999).setPosition(p.x, gy + 3).setScale(Math.max(.35, 1 - d / 420));

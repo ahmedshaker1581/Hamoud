@@ -163,7 +163,7 @@ function themeTextures(scene, only) {
     mk('sky' + i, 256, 256, (c, w, h) => paintSky(c, t, w, h), 1);
     for (const k of ['cl', 'far', 'mid', 'near']) mk(k + i, BGW, BGH, c => paintLayer(c, t, i, k), k === 'cl' ? 1.5 : BS);
     mk('dirt' + i, 192, 192, c => paintDirt(c, t, i, 192), 2); mk('top' + i, 192, 32, c => paintTop(c, t, i, 192), 3);
-    mk('pc' + i, 260, 120, c => { PB.R = bgr(i + 5); const d = t.night || t.fx === 'rain' || i === 3 || i === 8 || i === 11 || i === 20, W = d ? mixc(t.sky[1], t.sky[2], .35) : '#ffffff', sh = mixc(t.sky[1], d ? t.sky[0] : t.sky[2], .3); c.save(); c.translate(130, 0); PB.cloud(c, PB.R, 0, 108, .95, [mixc(sh, W, .3), mixc(sh, W, .62), mixc(W, t.sky[2], .12), W]); c.restore(); }, 2);
+    mk('pc' + i, 260, 120, c => { PB.R = bgr(i + 5); const d = t.night || t.fx === 'rain' || i === 3 || i === 8 || i === 11 || i === 20, W = d ? mixc(t.sky[1], t.sky[2], .35) : '#ffffff', sh = mixc(t.sky[1], d ? t.sky[0] : t.sky[2], .3); c.save(); c.translate(130, 0); PB.cloud(c, PB.R, 0, 108, .95, d ? [mixc(sh, t.sky[0], .3), sh, mixc(sh, W, .55), mixc(sh, W, .8)] : [mixc(sh, W, .3), mixc(sh, W, .62), mixc(W, t.sky[2], .12), W]); c.restore(); }, 2);
     mk('pit' + i, 96, 60, c => { c.fillStyle = t.pit; c.beginPath(); c.moveTo(0, 60); c.lineTo(0, 10); for (let k = 0; k < 4; k++) c.quadraticCurveTo(k * 24 + 12, k % 2 ? 20 : 0, k * 24 + 24, 10); c.lineTo(96, 60); c.fill(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 10); for (let k = 0; k < 4; k++) c.quadraticCurveTo(k * 24 + 12, k % 2 ? 20 : 0, k * 24 + 24, 10); c.stroke(); });
   }
 }
