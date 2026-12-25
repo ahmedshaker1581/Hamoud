@@ -19,10 +19,10 @@ window.Net = {
   ok: !!window.RTCPeerConnection && (/github\.io$|^localhost$|^127\./.test(location.hostname)), peer: null, c: null, host: false, on: false, rl: [], mute: 0, dead: null, st: 0, code: '',
   opt() { return window.PEER_OPT || {}; },
   say(t) { $('#cst').textContent = t; },
-  make(n = 0) { this.stop(); this.host = true; this.code = String(10000 + Math.floor(Math.random() * 90000)); this.say('بجهّز الأوضة...'); this.rl = RELAYS.map(u => { const q = new Relay(u, this.code, 0); q.on('open', () => { if (this.on) return; this.wire(q); this.opened(q); }); return q; }); const p = this.peer = new Peer('hamouda-g-' + this.code, this.opt()); p.on('open', () => { $('#ccode').textContent = this.code; $('#cbox').hidden = false; this.say('ابعت الرقم أو اللينك لصاحبك واستناه يدخل'); }); p.on('connection', c => { if (this.on) return c.close(); this.wire(c); }); p.on('error', e => { if (e.type === 'unavailable-id' && n < 4) return this.make(n + 1); this.fail(e); }); p.on('disconnected', () => { try { p.reconnect(); } catch (_) {} }); },
-  join_(code) { code = String(code).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (code.length !== 5) return this.say('الرقم لازم يكون 5 أرقام'); this.stop(); this.host = false; this.code = code; this.say('بدوّر على الأوضة...'); this.fb = setTimeout(() => this.relay(), 5000); const p = this.peer = new Peer(undefined, this.opt()); p.on('open', () => this.wire(p.connect('hamouda-g-' + code, { reliable: true }))); p.on('error', e => { if (this.on || this.fbd) return; if (e.type === 'peer-unavailable') { clearTimeout(this.fb); return this.fail(e); } clearTimeout(this.fb); this.relay(); }); },
-  relay() { if (this.on || this.fbd) return; this.fbd = 1; this.say('بجرّب طريق تاني...'); this.rl = RELAYS.map((u, i) => { const q = new Relay(u, this.code, 1); q.on('ready', () => { const go = () => { if (!this.on) q.raw('{"t":"_hi"}'); }; setTimeout(go, i * 1500); setTimeout(go, 2500 + i * 1500); }); q.on('open', () => { if (this.on) return; this.wire(q); this.opened(q); }); return q; }); setTimeout(() => { if (!this.on && this.fbd) this.say('الاتصال ماكملش. اتأكد إن صاحبك فاتح الأوضة وجرّب تاني'); }, 13000); },
-  fail(e) { this.say({ 'peer-unavailable': 'مفيش أوضة بالرقم ده. اتأكد من الرقم', network: 'مفيش نت، أو الشبكة قافلة الاتصال', 'browser-incompatible': 'المتصفح ده مش بيدعم لعب الاتنين' }[e && e.type] || 'الاتصال ماكملش. جرّب تاني'); },
+  make(n = 0) { this.stop(); this.host = true; this.code = String(10000 + Math.floor(Math.random() * 90000)); this.say('بجهّز الفريق...'); this.rl = RELAYS.map(u => { const q = new Relay(u, this.code, 0); q.on('open', () => { if (this.on) return; this.wire(q); this.opened(q); }); return q; }); const p = this.peer = new Peer('hamouda-g-' + this.code, this.opt()); p.on('open', () => { $('#ccode').textContent = this.code; $('#cbox').hidden = false; this.say('ابعت الكود أو اللينك لصاحبك واستناه يدخل'); }); p.on('connection', c => { if (this.on) return c.close(); this.wire(c); }); p.on('error', e => { if (e.type === 'unavailable-id' && n < 4) return this.make(n + 1); this.fail(e); }); p.on('disconnected', () => { try { p.reconnect(); } catch (_) {} }); },
+  join_(code) { code = String(code).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (code.length !== 5) return this.say('الكود لازم يكون 5 أرقام'); this.stop(); this.host = false; this.code = code; this.say('بدوّر على الفريق...'); this.fb = setTimeout(() => this.relay(), 5000); const p = this.peer = new Peer(undefined, this.opt()); p.on('open', () => this.wire(p.connect('hamouda-g-' + code, { reliable: true }))); p.on('error', e => { if (this.on || this.fbd) return; if (e.type === 'peer-unavailable') { clearTimeout(this.fb); return this.fail(e); } clearTimeout(this.fb); this.relay(); }); },
+  relay() { if (this.on || this.fbd) return; this.fbd = 1; this.say('بجرّب طريق تاني...'); this.rl = RELAYS.map((u, i) => { const q = new Relay(u, this.code, 1); q.on('ready', () => { const go = () => { if (!this.on) q.raw('{"t":"_hi"}'); }; setTimeout(go, i * 1500); setTimeout(go, 2500 + i * 1500); }); q.on('open', () => { if (this.on) return; this.wire(q); this.opened(q); }); return q; }); setTimeout(() => { if (!this.on && this.fbd) this.say('الاتصال ماكملش. اتأكد إن صاحبك فاتح الفريق وجرّب تاني'); }, 13000); },
+  fail(e) { this.say({ 'peer-unavailable': 'مفيش فريق بالكود ده. اتأكد من الكود', network: 'مفيش نت، أو الشبكة قافلة الاتصال', 'browser-incompatible': 'المتصفح ده مش بيدعم لعب الاتنين' }[e && e.type] || 'الاتصال ماكملش. جرّب تاني'); },
   wire(c) {
     if (!c.open || c instanceof Relay === false) c.on('open', () => this.opened(c)); c.on('data', d => { if (this.c !== c) return; try { this.got(d); } catch (e) { console.warn(e); } }); c.on('close', () => { if (this.c === c) this.lost(); }); if (c instanceof Relay === false) c.on('error', () => { if (this.c === c) this.lost(); });
   },
@@ -46,7 +46,7 @@ window.Net = {
     if (this.host && s.boss) s.shots.getChildren().forEach(w => { if (!this.shots.has(w)) { this.shots.add(w); this.send({ t: 'sh', x: w.x, y: w.y, vx: w.body.velocity.x, vy: w.body.velocity.y, k: w.texture.key, b: w.ball ? 1 : 0, d: w.drop ? 1 : 0, l: w.life || 0, w: w.d || 0 }); } });
   },
   // الاتنين على نفس الشاشة: اللي قدّام بيستنى، ولو طوّل صاحبه بيتشد جنبه
-  free(s) { const m = s.mate; return !m || !m.active || /race|fly/.test(s.mode || ''); },
+  free(s) { const m = s.mate; return !m || !m.active || /race|fly|lava/.test(s.mode || ''); },
   gap(s) { return Math.max(300, Math.min(s.vw, s.mate.v || 550) - 150); },
   tether(s, ground, dt) {
     if (this.free(s) || s.down > 0) return; const m = s.mate, b = s.p.body, d = s.p.x - m.tx, lim = this.gap(s), far = Math.abs(d) >= lim, sg = Math.sign(d); if (ground) s.lock = far ? sg : 0; if (s.lock && Math.sign(b.velocity.x) === s.lock) b.setVelocityX(0);
@@ -71,7 +71,7 @@ window.Net = {
     if (d.t === 'k') { this.dead.add(d.id); const e = s.en.find(q => q.id === d.id); if (e && e.alive) { this.mute = 1; s.quiet = 1; try { s.kill(e, 1); } finally { this.mute = 0; s.quiet = 0; } } return; }
     if (d.t === 'c') { const c = s.crates.get(d.k); if (c && c.active) { this.mute = 1; try { s.smash(c); } finally { this.mute = 0; } } return; }
     if (d.t === 'f') return this.as(s, () => s.fire()); if (d.t === 'a') return this.as(s, () => { const K = SKL[s.who]; if (ACTS[K.a].arc !== 0) s.slash(WEP[s.who][m.wpi].c); s.ring(m.x, m.y, 1.1, K.c, 260, 11); });
-    if (d.t === 'ult') { UI.cut(m.hw, HULT[m.hw]); s.time.delayedCall(700, () => this.as(s, () => { s.charge = []; s.dark = s.add.rectangle(0, 0, 1, 1, 0, 0); const j = [In.jp, In.ap, In.pp]; s.ultHit(); [In.jp, In.ap, In.pp] = j; s.uhit = 0; })); return; }
+    if (d.t === 'ult') { UI.say(m.hw, 'ult'); UI.cut(m.hw, HULT[m.hw]); s.time.delayedCall(700, () => this.as(s, () => { s.charge = []; s.dark = s.add.rectangle(0, 0, 1, 1, 0, 0); const j = [In.jp, In.ap, In.pp]; s.ultHit(); [In.jp, In.ap, In.pp] = j; s.uhit = 0; })); return; }
     if (d.t === 's3') { s.ring(m.x, m.y, 2.2, SKL[m.hw].c, 420, 11); return; }
     if (d.t === 'bh' && this.host) { if (!s.boss) return; if (d.b) { if (s.boss.st === 'dizzy') s.bossHit(); } else s.hitB(Math.min(30, d.n | 0)); return; }
     if (d.t === 'bd' && !this.host) { if (!s.boss) return; this.force = 1; s.boss.hp = 1; try { s.bossHit(); } finally { this.force = 0; } return; }
@@ -79,3 +79,49 @@ window.Net = {
     if (d.t === 'w' && !s.over) { if (!s.goal) s.mkGoal(m.x, 11 * T); this.mute = 1; try { s.win(); } finally { this.mute = 0; } }
   }
 };
+// ===== اللي فاتحين اللعبة على نفس الواي فاي: بنعرفهم من عنوان الشبكة، ودعوة لعب من جوه اللعبة =====
+class Hall extends Relay {
+  constructor(url, topic) { super(url, 'x', 0); this.out = this.inn = topic; this.on('ready', () => { this.open = true; this.em('up'); }); }
+}
+const Lan = {
+  id: Math.random().toString(36).slice(2, 10), who: new Map(), q: [], mutes: new Map(), key: null, inv: null, ask: null, st: 0,
+  ok: () => Net.ok && Save.d.lan !== false && !!(window.crypto && crypto.subtle),
+  name: () => (Save.d.nm || '').trim().slice(0, 12) || HEROES[Save.d.who].n + ' ' + (parseInt(Lan.id.slice(0, 4), 36) % 90 + 10),
+  list() { const n = Date.now(); for (const [k, v] of this.who) if (n - v.at > 13000) this.who.delete(k); return [...this.who.values()].sort((a, b) => a.n.localeCompare(b.n, 'ar')); },
+  // عنوان الشبكة اللي كل أجهزة الواي فاي بتطلع بيه. بنستخدم بصمته مش هو
+  net() {
+    if (window.LAN_KEY) return Promise.resolve([window.LAN_KEY]); return new Promise(ok => { const S = new Set(), c = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }), end = () => { clearTimeout(z); try { c.close(); } catch (e) {} ok([...S]); }, z = setTimeout(end, 5000); c.createDataChannel('x'); c.onicecandidate = e => { if (!e.candidate) return end(); const p = e.candidate.candidate.split(' '); if (p[7] !== 'srflx') return; const a = p[4]; S.add(a.includes(':') ? '6:' + a.split(':').slice(0, 4).join(':') : a); }; c.createOffer().then(o => c.setLocalDescription(o)).catch(end); });
+  },
+  async start() {
+    if (!this.ok() || this.run) return; this.run = 1; this.st = 0; const g = this.gen = (this.gen || 0) + 1; let k = await this.net(); if (this.gen !== g) return; k = k.sort().slice(0, 2); if (!k.length) { this.st = 2; this.run = 0; this.draw(); this.again = setTimeout(() => this.start(), 30000); return; }
+    for (const a of k) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hamouda-hall|' + a))); if (this.gen !== g) return; const t = 'hamouda-g/hall/' + [...h.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join(''); RELAYS.forEach(u => this.link(u, t, g)); }
+    this.tm = setInterval(() => { this.beat(); this.draw(); }, 4000);
+  },
+  link(u, t, g) { if (this.gen !== g) return; const q = new Hall(u, t); this.q.push(q); q.on('up', () => { this.st = 1; q.up = 1; this.beat(); this.draw(); }); q.on('data', d => { try { this.got(d); } catch (e) {} }); q.w.addEventListener('close', () => { this.q = this.q.filter(x => x !== q); setTimeout(() => this.link(u, t, g), 6000); }); },
+  stop() { this.tell({ t: 'off' }); this.gen = (this.gen || 0) + 1; this.run = 0; this.st = 0; clearInterval(this.tm); clearTimeout(this.again); const o = this.q; this.q = []; setTimeout(() => o.forEach(q => { try { q.w.close(); } catch (e) {} }), 200); this.who.clear(); this.draw(); },
+  toggle() { this.ok() ? this.start() : this.stop(); },
+  tell(d) { this.sn = (this.sn || 0) + 1; for (const q of this.q) if (q.open) q.send({ ...d, i: this.id, k: this.sn }); },
+  beat() { this.tell({ t: 'on', n: this.name(), w: Save.d.who, b: Net.on ? 1 : 0 }); },
+  got(d) {
+    if (!d || typeof d.i !== 'string' || d.i === this.id || d.i.length > 12) return; if (d.t === 'off') { this.who.delete(d.i); return this.draw(); }
+    const o = this.who.get(d.i); if (d.t !== 'on') { if (d.to !== this.id) return; const s = d.i + d.k; if (this.seen === s) return; this.seen = s; }
+    if (d.t === 'on') { if (!HEROES[d.w] || !o && this.who.size >= 30) return; const n = String(d.n || '').replace(/[<>]/g, '').slice(0, 14).trim() || HEROES[d.w].n, ch = !o || o.n !== n || o.w !== d.w || o.b !== !!d.b; this.who.set(d.i, { i: d.i, n, w: d.w, b: !!d.b, at: Date.now() }); if (!o) this.beat(); if (ch) this.draw(); return; }
+    if (!o) return;
+    if (d.t === 'inv') { if (Net.on || this.ask || (this.mutes.get(d.i) || 0) > Date.now()) return this.tell({ t: 'no', to: d.i, b: 1 }); this.ask = d.i; $('#call b').textContent = o.n + ' بيدعوك تلعبوا سوا'; $('#call').classList.add('on'); Snd.fx('kahk'); buzz(80); clearTimeout(this.at); this.at = setTimeout(() => this.shut(), 25000); }
+    if (d.t === 'can' && this.ask === d.i) this.shut();
+    if (d.t === 'no' && this.inv === d.i) { this.inv = null; clearTimeout(this.it); this.draw(); Net.say(o.n + (d.b ? ' مشغول دلوقتي' : ' مش فاضي دلوقتي')); }
+    if (d.t === 'yes' && this.inv === d.i) { this.inv = null; clearTimeout(this.it); this.room().then(() => { Net.make(); const go = (n = 0) => { if (Net.on || n > 24) return; if ($('#cbox').hidden) return setTimeout(() => go(n + 1), 400); this.tell({ t: 'code', to: d.i, c: Net.code }); }; go(); setTimeout(go, 9000); }); }
+    if (d.t === 'code' && this.wait === d.i) { this.wait = null; Net.join_(String(d.c)); }
+  },
+  async room() { if (!UI.scene().demo) await UI.home(); UI.show('coop'); $('#coff').hidden = true; $('#cin').hidden = false; },
+  invite(i) { const o = this.who.get(i); if (!o || this.inv || o.b) return; this.inv = i; this.tell({ t: 'inv', to: i }); Net.say('بعت دعوة لـ ' + o.n + '، استناه يوافق'); clearTimeout(this.it); this.it = setTimeout(() => { if (this.inv === i) { this.inv = null; this.tell({ t: 'can', to: i }); Net.say(o.n + ' ما ردّش'); this.draw(); } }, 26000); this.draw(); },
+  shut() { clearTimeout(this.at); this.ask = null; $('#call').classList.remove('on'); },
+  answer(y) { const i = this.ask; if (!i) return; this.shut(); if (!y) { this.mutes.set(i, Date.now() + 60000); return this.tell({ t: 'no', to: i }); } this.wait = i; this.room().then(() => { Net.say('داخل مع صاحبك...'); this.tell({ t: 'yes', to: i }); }); },
+  draw() {
+    if (!$('#coop').classList.contains('on')) return; const L = this.list(), on = this.ok(); $('#lan').hidden = !Net.ok; if (document.activeElement !== $('#lnm')) $('#lnm').value = Save.d.nm || '';
+    $('#lst').textContent = !on ? 'مقفول من الإعدادات' : L.length ? '' : this.st === 2 ? 'مش عارف أوصل للشبكة. العبوا بالكود من تحت' : this.st ? 'مفيش حد دلوقتي. خلّي صاحبك يفتح اللعبة على نفس الواي فاي' : 'بدوّر على صحابك...';
+    $('#ll').replaceChildren(...L.map(o => { const l = document.createElement('li'), s = document.createElement('span'), m = document.createElement('small'), b = document.createElement('button'); s.textContent = o.n; m.textContent = o.b ? 'بيلعب مع حد' : 'بيلعب بـ ' + HEROES[o.w].n; s.append(m); b.className = 'btn'; b.dataset.inv = o.i; b.textContent = this.inv === o.i ? 'مستني...' : 'ادعيه'; b.disabled = !!this.inv || o.b || Net.on; l.append(s, b); return l; }));
+  }
+};
+const cDist = s => Math.max(0, Math.floor(((s.p ? s.p.x : 0) - (s.x0 || 0)) / T));
+{ const go = () => { if (!UI.ok) return setTimeout(go, 700); if (Save.d.lan === undefined) Save.d.lan = true; Lan.start(); $('#lnm').addEventListener('change', e => { Save.d.nm = e.target.value.trim().slice(0, 12); Save.put(); Lan.beat(); }); }; setTimeout(go, 1500); addEventListener('pagehide', () => Lan.tell({ t: 'off' })); addEventListener('pageshow', e => { if (e.persisted) { Lan.stop(); Lan.start(); } }); }

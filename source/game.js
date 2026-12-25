@@ -24,7 +24,7 @@ const HINTS = {
   juice: 'عصير القصب: سرعة وقوة 8 ثواني!', shield: 'الكركديه: فقاعة تحميك من ضربة', boss: 'الزعيم قدامك! اهرب منه، ولما يدوخ نطّ فوقه أو اضربه بكل قوتك', bee: 'الطاير ده بينقضّ عليك، نطّ عليه وهو نازل', cannon: 'المدفع بيضرب كور، نطّ من فوقها أو اضربها', ice: 'الأرض تلج وبتزحلق! فرمل بدري'
 };
 
-class Boot extends Phaser.Scene { constructor() { super('boot'); } create() { this.add.text(0, 0, ''); loadArt().then(() => this.go()); } async go() { makeTextures(this); xTextures(this); UI.ok = 1; await monsters(this, 0); this.scene.start('play', { lv: 0, demo: true }); UI.show('title'); UI.portraits(); } }
+class Boot extends Phaser.Scene { constructor() { super('boot'); } create() { this.add.text(0, 0, ''); loadArt().then(() => this.go()); } async go() { makeTextures(this); cTextures(this); xTextures(this); UI.ok = 1; await monsters(this, 0); this.scene.start('play', { lv: 0, demo: true }); UI.show('title'); UI.portraits(); } }
 
 class Play extends Phaser.Scene {
   constructor() { super('play'); }
@@ -95,7 +95,7 @@ class Play extends Phaser.Scene {
     this.events.once('shutdown', () => { this.checks = []; });
     if (this.demo) { p.setVisible(false); this.sh.setVisible(false); this.cameras.main.stopFollow(); this.camx = 500; }
     else { UI.hud(this); Snd.play(ti); if (this.cp < 0 && !this.t0) UI.banner(L.name, L.mode ? L.t : TALE[this.own[0]].t + ' · ' + (this.own[1] + 1) + ' من 3'); }
-    this.scenery(tn); this.xCreate();
+    this.scenery(tn); this.xCreate(); if (!this.demo) { this.cCreate(); if (this.cp < 0 && !this.t0) this.time.delayedCall(700, () => UI.say(this.who, 'go')); }
   }
   // إضاءة المشهد: كريستال بينوّر، شعاع نور، ضباب، ونباتات في المقدمة
   scenery(tn) {
@@ -166,14 +166,14 @@ class Play extends Phaser.Scene {
     if (ground) { if (this.air > .28) { this.fx.dust.explode(6, p.x, p.y + 38); this.squash(1.16, .86); } this.air = 0; this.coy = .1; this.jumping = false; this.upU = 0; } else { this.coy -= dt; this.air += dt; }
     if (ground) this.dj = 0; else if (In.jp && this.coy <= 0 && lvl('dj') && !this.dj && this.stun <= 0) { this.dj = 1; In.jp = 0; b.setVelocityY(-JUMP * .86); this.jumping = true; this.air = .1; Snd.fx('spin'); this.ring(p.x, p.y + 30, .75, 0xffffff, 300, 8); this.fx.petal.explode(10, p.x, p.y + 34); this.squash(.85, 1.18); }
     if (In.jp) { this.buf = .13; In.jp = 0; } else this.buf -= dt;
-    const spd = (this.mode === 'race' ? (this.time_ < .8 ? 0 : 425) : K.spd) * (this.turbo > 0 ? this.mode === 'race' ? 1.14 : 1.35 : 1), dir = (In.r ? 1 : 0) - (In.l ? 1 : 0);
+    const spd = (this.mode === 'race' ? (this.time_ < .8 ? 0 : 425) : this.mode === 'run' ? (this.time_ < .8 ? 0 : Math.min(455, 300 + this.time_ * 1.9)) : K.spd) * (this.turbo > 0 ? this.mode === 'race' ? 1.14 : 1.35 : 1), dir = (In.r ? 1 : 0) - (In.l ? 1 : 0);
     // الضربة القريبة: لكل بطل حركته
     if (In.ap) { In.ap = 0; if (this.cd <= 0 && this.stun <= 0) this.actGo(K, A, ground, dir); }
     if (this.act > 0) { this.act -= dt; this.strike(A); this.actFx(K, A, dt, ground); }
     this.pcd = Math.max(0, this.pcd - dt); this.cast = Math.max(0, this.cast - dt);
     if (In.pp) { In.pp = 0; if (this.pcd <= 0 && this.stun <= 0) { if (dir) this.face = dir; this.fire(); } }
     if (In.up) { In.up = 0; if (this.en100 >= 100 && this.stun <= 0) return this.ultGo(); } if (In.sk) { In.sk = 0; this.skill3(); }
-    if (this.mode === 'race') { In.r = 1; In.l = In.ax = 0; }
+    if (this.mode === 'race' || this.mode === 'run') { In.r = 1; In.l = In.ax = 0; }
     const on = this.act > 0, fly = on && A.fly, slam = on && this.slam;
     if (this.stun > 0) {} else if (fly) { b.setVelocityX(this.face * A.v); if (K.a !== 'sting') b.velocity.y = Math.min(b.velocity.y, 0) * .5; }
     else if (slam) b.setVelocity(0, 860);
@@ -188,7 +188,7 @@ class Play extends Phaser.Scene {
     this.look += (this.face * Math.min(110, this.vw * .13) - this.look) * Math.min(1, dt * 2.2); this.cameras.main.setFollowOffset(this.mate ? 0 : -this.look, this.vh > 600 ? 0 : 40);
   }
   actGo(K, A, ground, dir) {
-    if (window.Net) Net.ev({ t: 'a' }); if (Math.random() < .22) UI.say(this.who, 'hit');
+    if (window.Net) Net.ev({ t: 'a' }); if (Math.random() < .3) UI.say(this.who, 'hit');
     const p = this.p, b = p.body, w = WEP[this.who][WI(this.who)]; this.act = A.t; this.cd = A.cd * (hlv(this.who) >= 2 ? .85 : 1); this.slam = 0; this.shk = 0; if (dir) this.face = dir; Snd.fx(A.fly || A.v ? 'dash' : 'spin'); this.squash(1.12, .92); if (A.arc !== 0) this.slash(w.c);
     if (K.a === 'upper') { if (ground || !this.upU) { b.setVelocityY(-600); this.upU = 1; this.jumping = false; } this.ring(p.x, p.y + 30, .9, K.c, 300, 8); }
     if (K.a === 'flip' && ground) { b.setVelocityY(-430); this.jumping = false; }
@@ -243,7 +243,7 @@ class Play extends Phaser.Scene {
   // ===== الضربات البعيدة والقاضية =====
   energy(n) { const o = this.en100; this.en100 = Math.min(100, o + n); if (o < 100 && this.en100 >= 100) { Snd.fx('ready'); UI.toast('القاضية جاهزة! دوس «قاضية»'); } UI.en(this.en100); }
   fire() {
-    if (window.Net) Net.ev({ t: 'f' });
+    if (window.Net) Net.ev({ t: 'f' }); if (Math.random() < .35) UI.say(this.who, 'pow');
     const p = this.p, f = this.face, K = SKL[this.who], T_ = SHOT[K.p], pw = lvl('power'), z = 1 + pw * .2; this.pcd = T_.cd * (1 - pw * .18) * (hlv(this.who) >= 2 ? .85 : 1); this.cast = .26; Snd.fx(T_.s); this.ring(p.x + f * 34, p.y, .8, K.c, 300); this.squash(.92, 1.07); if (K.p !== 'quake' && p.body.blocked.down) p.body.velocity.x -= f * 40;
     const flash = this.im(p.x + f * 40, p.y, 'light', .12).setTint(K.c).setBlendMode('ADD').setDepth(11); this.tweens.add({ targets: flash, scale: .8 / S, alpha: 0, duration: 240, onComplete: () => flash.destroy() });
     const add = (o, x, y, tx, sc) => { const q = this.im(x, y, tx, sc * z).setDepth(10).setFlipX(f < 0 && tx !== 'star' && tx !== 'bub'); Object.assign(q, { k: K.p, f, vx: 0, vy: 0, t: 0, life: 1, n: 99, z, w: 26, h: 22, sc: sc * z, dmg: 2, col: K.c, hs: new Set() }, o); q.lt = this.im(x, y, 'light', .5 * z).setTint(K.c).setBlendMode('ADD').setDepth(9.5).setAlpha(.5); this.pshots.push(q); return q; };
@@ -345,12 +345,12 @@ class Play extends Phaser.Scene {
   hurt(x) {
     if (this.inv > 0 || this.turbo > 0 || this.dead || this.over || this.demo) return; const p = this.p; if (this.act > 0 && (ACTS[SKL[this.who].a].im || ACTS[SKL[this.who].a].fly && x === undefined)) return;
     Snd.fx('hurt'); buzz(60); this.combo = 0; this.cameras.main.shake(140, .007); this.act = 0; this.slam = 0; if (this.shield) { this.shield = false; this.inv = 1.3; this.fx.spark.explode(20, p.x, p.y); return; }
-    this.hp--; UI.hud(this); if (this.hp <= 0) return this.die(); this.inv = 1.7; this.stun = .3; const d = x === undefined ? -this.face : Math.sign(p.x - x) || 1; p.body.setVelocity(d * 230, -360);
+    this.hp--; UI.hud(this); if (this.hp <= 0) return this.die(); UI.say(this.who, 'hurt'); this.inv = 1.7; this.stun = .3; const d = x === undefined ? -this.face : Math.sign(p.x - x) || 1; p.body.setVelocity(d * 230, -360);
   }
   pitfall() { if (this.dead) return; this.hp--; this.falls++; UI.hud(this); if (this.hp <= 0) return this.die(); Snd.fx('hurt'); this.p.body.reset(this.safe.x, this.safe.y - 60); this.p.body.setVelocity(0, 0); this.inv = 2; this.stun = 0; this.act = 0; In.jp = 0; this.cameras.main.flash(220, 255, 255, 255); }
-  die() { if (window.Net && Net.down(this)) return; this.dead = this.over = true; Snd.fx('die'); const p = this.p; p.body.checkCollision.none = true; p.body.setCollideWorldBounds(false); p.body.setAllowGravity(true); p.body.setVelocity(0, -520); this.cameras.main.stopFollow(); this.time.delayedCall(850, () => { UI.toast('ولا يهمك، جرّب تاني!'); this.cameras.main.fadeOut(260, 20, 10, 30); }); this.time.delayedCall(1150, () => this.mode === 'wave' ? UI.done(this) : this.scene.restart({ lv: this.lv, cp: this.cp, coins: this.coins, kahk: this.kahk, en100: this.en100, deaths: this.deaths + 1, time: this.t0 + this.time_, falls: this.falls })); }
+  die() { if (window.Net && Net.down(this)) return; this.dead = this.over = true; Snd.fx('die'); const p = this.p; p.body.checkCollision.none = true; p.body.setCollideWorldBounds(false); p.body.setAllowGravity(true); p.body.setVelocity(0, -520); this.cameras.main.stopFollow(); this.time.delayedCall(850, () => { if (!ARENA.test(this.mode || '')) UI.toast('ولا يهمك، جرّب تاني!'); this.cameras.main.fadeOut(260, 20, 10, 30); }); this.time.delayedCall(1150, () => ARENA.test(this.mode || '') ? UI.done(this) : this.scene.restart({ lv: this.lv, cp: this.cp, coins: this.coins, kahk: this.kahk, en100: this.en100, deaths: this.deaths + 1, time: this.t0 + this.time_, falls: this.falls })); }
   win() {
-    const g = this.goal; g.lit = this.over = true; if (window.Net) Net.ev({ t: 'w' }); gainXP(this.who, 100); this.uhit = 0; g.setTexture('goal1'); this.p.body.setVelocityX(0); this.p.body.setAllowGravity(true); this.turbo = 0; Snd.stop(); Snd.fx('win'); const gl = this.add.image(g.x, g.y - 140, 'glow').setBlendMode('ADD').setScale(.3).setDepth(3); this.tweens.add({ targets: gl, scale: 3.2, duration: 900, ease: 'quad.out' });
+    const g = this.goal; g.lit = this.over = true; if (window.Net) Net.ev({ t: 'w' }); gainXP(this.who, 100); this.time.delayedCall(500, () => UI.say(this.who, 'win')); this.uhit = 0; g.setTexture('goal1'); this.p.body.setVelocityX(0); this.p.body.setAllowGravity(true); this.turbo = 0; Snd.stop(); Snd.fx('win'); const gl = this.add.image(g.x, g.y - 140, 'glow').setBlendMode('ADD').setScale(.3).setDepth(3); this.tweens.add({ targets: gl, scale: 3.2, duration: 900, ease: 'quad.out' });
     for (let i = 0; i < 6; i++) this.time.delayedCall(i * 230, () => this.fx.conf.explode(26, g.x + (Math.random() - .5) * 360, g.y - 120 - Math.random() * 100));
     const d = Save.d; d.kahk[this.lv] = [...new Set([...(d.kahk[this.lv] || []), ...this.kahk])]; d.best[this.lv] = Math.max(d.best[this.lv] || 0, this.coins); this.stars = [true, this.kahk.length >= kc(this.lv), !this.deaths && !this.falls]; const o = d.st[this.lv] || [0, 0, 0]; d.st[this.lv] = this.stars.map((v, i) => v || o[i] ? 1 : 0); d.bank += this.coins; Save.put();
     this.time.delayedCall(1900, () => UI.done(this));
@@ -391,7 +391,7 @@ class Play extends Phaser.Scene {
     if (B.active) { B.setFlipX(B.dir < 0); B.setFrame(B.st === 'dizzy' || B.st === 'ouch' ? 'z' : B.st === 'leap' ? 'a0' : B.st === 'shoot' || B.st === 'rain' ? 'a' + (Math.floor(B.t * 4) % 2) : B.st === 'tell' && B.t > .45 ? 'a' + (Math.floor(B.t * 8) % 2) : 'w' + (B.st === 'charge' ? Math.floor(B.t * 12) % 4 : 0)); }
     this.shots.getChildren().slice().forEach(w => { if (!w.ball && (w.x < A.x0 || w.x > A.x1)) w.destroy(); });
   }
-  bossStart() { const A = this.arena, cam = this.cameras.main; this.bounds(); const B = this.boss = this.add.image((A.x0 + A.x1) / 2 + 180, -120, 'b' + this.art, 'w0').setScale((this.bk || 1) / BSC).setDepth(7); this.eg.add(B); B.body.allowGravity = false; B.body.setSize(96 * BSC, 118 * BSC).setOffset(52 * BSC, 56 * BSC); Object.assign(B, { c: BOSS[this.lv], kg: !!BOSS[this.lv].up, max: 100 * (dif().b + (this.own[1] === 2 ? 1 : this.mode === 'final' ? 8 : 0)), hp: 100 * (dif().b + (this.own[1] === 2 ? 1 : this.mode === 'final' ? 8 : 0)), lp: 0, st: 'drop', t: 0, vy: 0, dir: -1, n: 0, alive: true }); UI.boss(1, B.c.n); Snd.fx('boss'); }
+  bossStart() { const A = this.arena, cam = this.cameras.main; this.bounds(); const B = this.boss = this.add.image((A.x0 + A.x1) / 2 + 180, -120, 'b' + this.art, 'w0').setScale((this.bk || 1) / BSC).setDepth(7); this.eg.add(B); B.body.allowGravity = false; B.body.setSize(96 * BSC, 118 * BSC).setOffset(52 * BSC, 56 * BSC); Object.assign(B, { c: BOSS[this.lv], kg: !!BOSS[this.lv].up, max: 100 * (dif().b + (this.own[1] === 2 ? 1 : this.mode === 'final' ? 8 : 0)), hp: 100 * (dif().b + (this.own[1] === 2 ? 1 : this.mode === 'final' ? 8 : 0)), lp: 0, st: 'drop', t: 0, vy: 0, dir: -1, n: 0, alive: true }); UI.boss(1, B.c.n); Snd.fx('boss'); this.time.delayedCall(1100, () => { if (this.boss && !this.over) UI.say(this.who, 'boss'); }); }
   bossTouch() { const B = this.boss, b = this.p.body; if (B.st === 'ouch') return; if (B.st === 'dizzy') { if (b.velocity.y > 30 && b.bottom < B.y - 5) { b.setVelocity(-B.dir * 260, -620); this.air = .1; this.bossHit(); } return; } this.hurt(B.x); }
   bossHit() { const B = this.boss; if (window.Net && Net.guestHit(this, 1)) return; { const wk = this.weak && this.weak === this.who; B.hp -= this.mode === 'final' ? wk ? 200 : 60 : hlv(this.who) >= 10 ? 130 : 100; if (wk) { this.wkHit = 1; this.num(B.x, B.y - 120, 2400, 1); } } this.num(B.x, B.y - 80, 900 + Math.round(Math.random() * 300), 1); B.st = 'ouch'; B.t = 0; this.inv = Math.max(this.inv, .9); this.act = 0; Snd.fx('smash'); Snd.fx('stomp'); this.fx.shard.explode(22, B.x, B.y - 50); this.ring(B.x, B.y - 20, 2.4, 0xffffff, 420, 12); this.ring(B.x, B.y - 20, 1.6, 0xffc93c, 300, 12); B.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (B.active) B.clearTint(); }); this.cameras.main.shake(200, .01); UI.boss(B.hp / B.max, B.c.n);
     if (B.hp <= 0) { B.alive = false; B.body.enable = false; this.boss = null; this.shots.clear(true, true); this.en.slice().forEach(e => this.kill(e)); Snd.fx('boss'); for (let i = 0; i < 8; i++) this.time.delayedCall(i * 150, () => { this.fx.shard.explode(16, B.x + (Math.random() - .5) * 110, B.y + (Math.random() - .5) * 120); Snd.fx('smash'); this.cameras.main.shake(140, .012); }); if (window.Net) Net.ev({ t: 'bd' }); if (this.xBossDead()) { this.time.delayedCall(1250, () => B.destroy()); return; } this.time.delayedCall(1250, () => { B.destroy(); this.fx.conf.explode(80, B.x, B.y); UI.boss(-1); const A = this.arena; const gx = A.x1 + 3 * T; this.mkGoal(gx, A.y); this.bounds(); this.hp = Math.min(this.mx, this.hp + 1); UI.hud(this); this.fx.spark.explode(40, gx, A.y - 130); UI.toast('هزمت ' + BOSS[this.lv].n + '! ولّع الفانوس الكبير'); }); } }

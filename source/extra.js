@@ -56,7 +56,7 @@ Object.assign(Play.prototype, {
     if (M === 'wave') { this.goal = null; this.arenaW = { x0: 24, x1: this.W - 24, y: 11 * T }; this.wt = 1.4; this.p.body.reset(this.W / 2, 11 * T - 60); this.safe.x = this.W / 2; }
     if (M === 'race') { this.p.setOrigin(.5, OY + 42 / FH); this.p.body.setOffset(86 * HS, 130 * HS); this.horse = this.im(0, 0, 'horse0', 1).setOrigin(.5, 1).setDepth(9.1); const k = this.riv = { x: 5 * T, y: 0, v: 0, im: this.im(0, 0, 'horse0', 1).setOrigin(.5, 1).setDepth(7.6).setTint(0x4a3a6a), r: this.add.image(0, 0, SK(w), 'idle0').setOrigin(.5, OY + 42 / FH).setScale(1 / HS).setTint(0x3a2a5a).setDepth(7.5) }; }
     if (M === 'fly') { this.cameras.main.stopFollow(); this.carpet = this.im(0, 0, 'carpet', .9).setDepth(8.6); this.cx = 0; this.p.body.setAllowGravity(false); this.p.body.setCollideWorldBounds(false); this.p.body.reset(4 * T, 6 * T); this.segs.forEach(s => { if (s.w === 2) s.pil = 1; }); }
-    if (M === 'lava') { const g = this.lava = { x: -260, im: this.add.rectangle(0, 0, 1600, 1600, 0xff4a10, .95).setOrigin(1, .5).setDepth(12.2), e: this.im(0, 0, 'light', 3.2).setTint(0xffb03a).setBlendMode('ADD').setDepth(12.3), f: [] }; for (let i = 0; i < 9; i++) g.f.push(this.im(0, 0, 'flame', 1.1).setDepth(12.25).setAngle(90)); }
+    if (M === 'lava') { const g = this.lava = { x: 20, rest: 0, fell: this.falls, back: this.add.rectangle(0, 0, 1600, 1700, 0xa01808).setOrigin(1, .5).setDepth(12.2), im: [0, 1].map(() => this.add.image(0, 0, 'lavaw').setOrigin(1, .5).setDepth(12.22)), e: this.im(0, 0, 'light', 3.2).setTint(0xffb03a).setBlendMode('ADD').setDepth(12.3).setAlpha(.7), f: [] }; for (let i = 0; i < 9; i++) g.f.push(this.im(0, 0, 'flame', .55).setDepth(12.25).setAngle(90)); }
     UI.modeHud(this); if (window.Net) Net.join(this);
   },
   mkPet() { if (this.pet) this.pet.destroy(); const q = this.pet = this.im(this.p.x - 60, this.p.y - 40, 'pet_' + this.who + '0', 1.35).setDepth(9.6); q.k = this.who; q.cd = 2; q.st = 0; this.tweens.add({ targets: q, scale: { from: .1 / S, to: 1.35 / S }, duration: 260, ease: 'back.out' }); },
@@ -70,7 +70,7 @@ Object.assign(Play.prototype, {
   },
   // المهارة التالتة
   skill3() {
-    const w = this.who, p = this.p, f = this.face, c = SKL[w].c, vis = e => e.alive && Math.abs(e.x - p.x) < this.vw * .6; if (hlv(w) < 3 || this.s3 > 0 || this.stun > 0 || this.over) return; this.s3 = S3CD; Snd.fx('power'); this.ring(p.x, p.y, 2.2, c, 420, 11); this.ring(p.x, p.y, 1.3, 0xffffff, 300, 11); UI.toast(S3K[w][0] + '!'); if (window.Net) Net.ev({ t: 's3' });
+    const w = this.who, p = this.p, f = this.face, c = SKL[w].c, vis = e => e.alive && Math.abs(e.x - p.x) < this.vw * .6; if (hlv(w) < 3 || this.s3 > 0 || this.stun > 0 || this.over) return; this.s3 = S3CD; Snd.fx('power'); this.ring(p.x, p.y, 2.2, c, 420, 11); this.ring(p.x, p.y, 1.3, 0xffffff, 300, 11); UI.toast(S3K[w][0] + '!'); UI.say(w, 's3'); if (window.Net) Net.ev({ t: 's3' });
     if (w === 'hamo') { for (let i = 0; i < 4; i++) this.orb.push({ a: i / 4 * TAU, t: 6, im: this.im(p.x, p.y, 'light', .34).setTint(0xff9a3a).setBlendMode('ADD').setDepth(10.5) }); }
     if (w === 'loly') { p.body.setVelocityY(-1000); this.jumping = false; this.air = .1; this.coy = 0; for (const e of this.en.slice()) if (vis(e) && Math.abs(e.x - p.x) < 170) this.hitE(e, Math.sign(e.x - p.x) || 1, 2); const q = this.im(p.x, p.y + 40, 'twister', 1.5).setOrigin(.5, 1).setDepth(10); this.tweens.add({ targets: q, alpha: 0, scale: 2.2 / S, duration: 600, onComplete: () => q.destroy() }); }
     if (w === 'yassin') for (let i = 0; i < 4; i++) this.time.delayedCall(i * 90, () => { if (this.over) return; const x = p.x + f * (60 + i * 62), y = this.gy(x, p.y); if (y > 9000) return; const q = this.im(x, y + 6, 'spikes', .1).setOrigin(.5, 1).setDepth(6.5).setTint(0xc8a088); this.tweens.add({ targets: q, scaleX: .55 / S, scaleY: .6 / S, duration: 130, yoyo: true, hold: 900, ease: 'back.out', onComplete: () => q.destroy() }); this.cameras.main.shake(90, .006); Snd.fx('smash'); this.fx.chip.explode(8, x, y - 20); for (const e of this.en.slice()) if (e.alive && !e.hid && Math.abs(e.x - x) < 44 && Math.abs(e.y - y + 40) < 90) this.hitE(e, f, 3); const B = this.boss; if (B && Math.abs(B.x - x) < 90) this.hitB(20); });
@@ -89,7 +89,7 @@ Object.assign(Play.prototype, {
     this.orb = this.orb.filter(o => { o.t -= dt; o.a += dt * 5; o.im.setPosition(p.x + Math.cos(o.a) * 74, p.y - 4 + Math.sin(o.a) * 50); this.fx.fire.emitParticleAt(o.im.x, o.im.y, 1); for (const e of this.en.slice()) if (e.alive && !e.hid && Math.hypot(e.x - o.im.x, e.y - o.im.y) < 36) this.hitE(e, Math.sign(e.x - p.x) || 1, 2); if (this.boss && Math.hypot(this.boss.x - o.im.x, this.boss.y - o.im.y) < 80) this.hitB(14); if (o.t <= 0) o.im.destroy(); return o.t > 0; });
     if (this.fly3 > 0) { this.fly3 -= dt; const b = p.body; b.velocity.y += ((In.j ? -210 : 40) - b.velocity.y) * Math.min(1, dt * 7); if (!this.bal) this.bal = this.im(p.x, p.y, 'basket0', .8).setDepth(8.8); this.bal.setPosition(p.x, p.y - 74); if (this.fly3 <= 0) { this.bal.destroy(); this.bal = null; } }
     if (this.shl > 0) { this.shl -= dt; this.inv = Math.max(this.inv, .1); if (!this.shi) this.shi = this.im(p.x, p.y, 'orb', 1.05).setBlendMode('ADD').setDepth(10.2).setAlpha(.6); this.shi.setPosition(p.x, p.y); if (this.shl <= 0) { this.shi.destroy(); this.shi = null; } }
-    const M = this.mode; if (M === 'wave') this.waveUpd(dt); if (M === 'race') this.raceUpd(dt, t); if (M === 'lava') this.lavaUpd(dt, t); if (M === 'final') this.finalUpd();
+    const M = this.mode; if (M === 'wave') this.waveUpd(dt); if (M === 'race') this.raceUpd(dt, t); if (M === 'lava') this.lavaUpd(dt, t); if (M === 'final') this.finalUpd(); this.cUpd(dt, t);
   },
   // ===== الزعيم الأخير: كل درع له بطل =====
   finalUpd() { const B = this.boss; if (!B) return; if (!this.weak || this.weakN !== B.hp) { this.weakN = B.hp; if (!this.weak || this.wkHit) { this.wkHit = 0; let k = this.who; for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) k = NEXT(k); this.weak = k; UI.toast('درعه ضعيف قدام ' + HEROES[k].n + '! بدّل بسرعة'); } B.c = { ...B.c, n: 'سيد الضلمة · ضعيف قدام ' + HEROES[this.weak].n }; UI.boss(B.hp / B.max, B.c.n); } },
@@ -107,8 +107,11 @@ Object.assign(Play.prototype, {
   },
   // ===== الهروب من اللافا =====
   lavaUpd(dt, t) {
-    const g = this.lava, p = this.p, h = this.cameras.main.midPoint.y; if (!this.over && this.time_ > 1.6) g.x += Math.min(262, 188 + this.time_ * .9) * (.92 + Save.d.diff * .05) * dt; g.x = Math.max(g.x, p.x - this.vw * .95); g.im.setPosition(g.x, h); g.e.setPosition(g.x, h + Math.sin(t * 3) * 60); g.f.forEach((q, i) => q.setPosition(g.x - 8 + Math.sin(t * 6 + i * 2) * 10, h - 420 + i * 100 + Math.sin(t * 2 + i) * 14)); if (Math.random() < .5) this.fx.fire.emitParticleAt(g.x + 20, h + (Math.random() - .5) * 600, 2); if (p.x - g.x < 260 && Math.random() < .12) this.cameras.main.shake(80, .003);
-    if (p.x < g.x + 16 && !this.over && !this.dead) { const n = this.inv; this.inv = 0; this.hurt(g.x); if (!this.dead) { g.x -= 330; p.body.setVelocity(430, -420); this.stun = .12; } }
+    const g = this.lava, p = this.p, h = this.cameras.main.midPoint.y; if (this.falls !== g.fell) { g.fell = this.falls; g.x = Math.min(g.x, p.x - 300); g.rest = 2; }
+    // لازم تفضل باينة ورا البطل: أبعد مسافة ليها جوه الكادر
+    g.rest = Math.max(0, g.rest - dt); if (!this.over && this.time_ > 2.2) { g.x += Math.min(250, 176 + this.time_ * .8) * (.92 + Save.d.diff * .05) * (g.rest > 0 ? .5 : 1) * dt; const want = p.x - this.vw * (g.rest > 0 ? .44 : .35); if (g.x < want) g.x += (want - g.x) * Math.min(1, dt * 7); }
+    const x = g.x + Math.sin(t * 2.4) * 7; g.back.setPosition(x - 270, h); g.im.forEach((q, i) => q.setPosition(x + 22, h + (i ? 350 : -350) + (t * 60) % 1)); g.e.setPosition(x, h + Math.sin(t * 3) * 60); g.f.forEach((q, i) => q.setPosition(x - 6 + Math.sin(t * 6 + i * 2) * 10, h - 420 + i * 100 + Math.sin(t * 2 + i) * 14)); if (Math.random() < .6) this.fx.fire.emitParticleAt(x + 24, h + (Math.random() - .5) * 600, 2); if (p.x - g.x < 170 && Math.random() < .12) this.cameras.main.shake(80, .003);
+    if (p.x < g.x + 16 && !this.over && !this.dead) { this.inv = 0; this.hurt(g.x); if (!this.dead) { g.x -= 330; g.rest = 2.5; p.body.setVelocity(430, -420); this.stun = .12; } }
   },
   // ===== البساط الطاير =====
   flyPlayer(dt) {
@@ -121,7 +124,7 @@ Object.assign(Play.prototype, {
   },
   xKill(e) { if (this.demo || this.quiet) return; gainXP(this.who, e.mhp > 1 ? 9 : 5); },
   xBossDead() {
-    gainXP(this.who, 60); UI.say(this.who, 'win'); if (this.mode !== 'wave') return false; this.time.delayedCall(1300, () => { UI.boss(-1); this.arena = null; this.fx.conf.explode(60, this.p.x, this.p.y - 100); this.addCoins(25); }); return true;
+    gainXP(this.who, 60); UI.say(this.who, 'win'); if (!/^(wave|bosses)$/.test(this.mode || '')) return false; if (this.mode === 'bosses') { this.wt = 3.2; this.hp = Math.min(this.mx, this.hp + 1); UI.hud(this); } this.time.delayedCall(1300, () => { UI.boss(-1); this.arena = null; this.fx.conf.explode(60, this.p.x, this.p.y - 100); this.addCoins(25); }); return true;
   }
 });
 // حصان مرسوم، 4 فريمات
