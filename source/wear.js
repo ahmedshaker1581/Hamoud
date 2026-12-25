@@ -12,9 +12,12 @@ const HEROES = {
   hoor: { n: 'حور', girl: 1, c: '#8fd8ff', fits: ['ملكة الجليد', 'وردة التلج', 'أميرة الشفق', 'نسمة الشتا'], ult: { n: 'عاصفة حور', k: 'rise', t: 'ice', c: ['#ffffff', '#8fd8ff', '#3f7fd0'] } },
   amouna: { n: 'أمونة', girl: 1, c: '#ffb01f', fits: ['بنت عباد الشمس', 'بنت البحر', 'وردة الربيع', 'ملكة الشمس الذهبية'], ult: { n: 'سرب أمونة', k: 'swarm', t: 'bee1', c: ['#fff0a0', '#ffb01f', '#8a4a10'] } },
   hana: { n: 'هنا', girl: 1, c: '#ff5aa8', fits: ['أميرة القمر', 'أميرة البحر', 'وردة الليل', 'ملكة النجوم الذهبية'], ult: { n: 'حفلة هنا', k: 'song', t: 'note', c: ['#ffd5f0', '#ff5aa8', '#6a2ac8'] } },
-  hero12: { get n() { return (typeof Save !== 'undefined' && (Save.d.hn || '').trim()) || 'بطلك إنت'; }, c: '#3fc05a', fits: ['حارس الغابة', 'بطل البحر', 'بطل النار', 'البطل الذهبي'], ult: { n: 'مطر السهام', k: 'arrows', t: 'arrow', c: ['#eaffb0', '#3fc05a', '#0f5a3a'] } }
+  hero12: { get girl() { return typeof Save !== 'undefined' && Save.d.hg ? 1 : 0; }, get n() { return (typeof Save !== 'undefined' && (Save.d.hn || '').trim()) || 'بطلك إنت'; }, c: '#3fc05a', get fits() { return this.girl ? ['حارسة الغابة', 'بطلة البحر', 'بطلة النار', 'البطلة الذهبية'] : ['حارس الغابة', 'بطل البحر', 'بطل النار', 'البطل الذهبي']; }, ult: { n: 'مطر السهام', k: 'arrows', t: 'arrow', c: ['#eaffb0', '#3fc05a', '#0f5a3a'] } },
+  dersh: { n: 'درش', c: '#ff4a3a', fits: ['ملك الأبطال', 'العباية السودا', 'فارس التلج', 'سيد النجوم'], ult: { n: 'نجم درش', k: 'planet', t: 'novao', c: ['#fff0a0', '#ff3a2a', '#5a0a1c'] } }
 };
-const HKEYS = Object.keys(HEROES), FITS = {}, HULT = {}; HKEYS.forEach(k => { FITS[k] = HEROES[k].fits; HULT[k] = HEROES[k].ult; });
+const HKEYS = Object.keys(HEROES), FITS = {}, HULT = {}; HKEYS.forEach(k => { Object.defineProperty(FITS, k, { get: () => HEROES[k].fits }); HULT[k] = HEROES[k].ult; });
+// رقم رسمة اللبس. بطلك ليه نسختين: 0-3 ولد و4-7 بنت
+const FT = w => (Save.d.fit[w] || 0) + (w === 'hero12' && Save.d.hg ? 4 : 0);
 const GIRL = w => !!HEROES[w].girl, NEXT = w => HKEYS[(HKEYS.indexOf(w) + 1) % HKEYS.length], BASE = (w, f) => 'h_' + w + f;
 // مهارات كل بطل: a = الضربة القريبة، p = الضربة البعيدة
 const SKL = {
@@ -29,7 +32,8 @@ const SKL = {
   hoor: { a: 'slide', al: 'زحلقة', p: 'shards', pl: 'تلج', spd: 288, c: 0xbfeaff, ha: 'زحلقة حور: بتعدّي من تحت وتكسح', hp: 'تلج حور: بيجمّد الوحوش لحد ما يتكسروا' },
   amouna: { a: 'sting', al: 'لسعة', p: 'bees', pl: 'نحل', spd: 292, c: 0xffc63a, ha: 'لسعة أمونة: بتطير زي النحلة وتلسع في سكتها', hp: 'نحل أمونة: 3 نحلات بيدوّروا على الوحوش لوحدهم' },
   hana: { a: 'beat', al: 'دقّة', p: 'notes', pl: 'نغمة', spd: 286, c: 0xff7ac0, ha: 'دقّة هنا: موجتين صوت بيزقوا كل اللي حواليها', hp: 'نغمات هنا: بتنطّ على الأرض وتخبط كل اللي يقابلها' },
-  hero12: { a: 'dive', al: 'انقضاض', p: 'arrows', pl: 'سهام', spd: 300, c: 0x7fe07a, ha: 'انقضاض: بينطّ وينزل على الوحش زي الصقر', hp: 'سهام: 3 سهام طايرة لفوق وتنزل على الوحوش' }
+  hero12: { a: 'dive', al: 'انقضاض', p: 'arrows', pl: 'سهام', spd: 300, c: 0x7fe07a, ha: 'انقضاض: بينطّ وينزل على الوحش زي الصقر', hp: 'سهام: 3 سهام طايرة لفوق وتنزل على الوحوش' },
+  dersh: { a: 'crush', al: 'سحق', p: 'nova', pl: 'كورة الطاقة', spd: 335, c: 0xff6a3a, ha: 'سحق درش: اندفاعة بموجة بتكسر كل اللي حواليه', hp: 'كورة الطاقة: بتعدّي من الوحوش وتنفجر' }
 };
 // أسلحة كل بطل: r = الطول، c = لون الضربة
 const WEP = {
@@ -44,7 +48,8 @@ const WEP = {
   hoor: [{ n: 'عصاية الندفة', r: 14, c: 0xbfeaff }, { n: 'سيف الكريستال', r: 16, c: 0xa8d8ff }, { n: 'قوس الورد', r: 10, c: 0xff9ab8 }],
   amouna: [{ n: 'مغرفة العسل', r: 16, c: 0xffc63a }, { n: 'زهرة عباد الشمس', r: 18, c: 0xffe27a }, { n: 'شبكة الفراشات', r: 22, c: 0xd5f5a0 }],
   hana: [{ n: 'عود النغم', r: 16, c: 0xff9ac8 }, { n: 'رِق الفرح', r: 8, c: 0xffe89a }, { n: 'مضرب الطبلة', r: 16, c: 0xc9a2ff }],
-  hero12: [{ n: 'قوس الغابة', r: 16, c: 0x9fe87a }, { n: 'بلطة الشجر', r: 16, c: 0xd9f08a }, { n: 'نبلة الزيتون', r: 8, c: 0xffd98a }]
+  hero12: [{ n: 'قوس الغابة', r: 16, c: 0x9fe87a }, { n: 'بلطة الشجر', r: 16, c: 0xd9f08a }, { n: 'نبلة الزيتون', r: 8, c: 0xffd98a }],
+  dersh: [{ n: 'سيف الملك', r: 24, c: 0xffd05a }, { n: 'نبّوت الفتوّة', r: 22, c: 0xff8a4a }, { n: 'درع النجم', r: 20, c: 0xffe08a }]
 };
 // السلاح مرسوم ناحية اليمين والإيد عند الصفر
 function drawWeapon(c, w, i) {
@@ -89,6 +94,9 @@ function drawWeapon(c, w, i) {
   if (k === 'hero120') { c.strokeStyle = '#fff6d8'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-8, -34); c.lineTo(-14, 0); c.lineTo(-8, 34); c.stroke(); const P = () => { c.beginPath(); c.moveTo(-8, -34); c.bezierCurveTo(2, -34, 14, -18, 6, 0); c.bezierCurveTo(14, 18, 2, 34, -8, 34); }; P(); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); P(); c.strokeStyle = lg(c, 0, -34, 0, 34, '#c88a4a', '#7a4a22', '#c88a4a'); c.lineWidth = 5; c.stroke(); rr(c, 2, -6, 8, 12, 3); fs(c, '#3fa04a', 1.4); for (const [x, y, a] of [[-2, -30, -.6], [8, -18, .3], [8, 18, -.3], [-2, 30, .6]]) { el(c, x + 4, y, 6, 2.8, a); fs(c, '#6cd05a', 1.2); } poly(c, [[-14, -1], [28, -1], [28, -5], [41, 0], [28, 5], [28, 1], [-14, 1]]); fs(c, '#fff0b0', 1.4); glow(34, 0, 16, 'rgba(180,255,120,.6)'); }
   if (k === 'hero121') { grip(-12, 38, '#7a4a22', 5); c.beginPath(); c.moveTo(24, -3); c.quadraticCurveTo(22, -14, 14, -24); c.quadraticCurveTo(34, -30, 50, -14); c.quadraticCurveTo(44, -6, 42, 3); c.closePath(); fs(c, lg(c, 14, -26, 48, 2, '#f4ffe0', '#a8d88a', '#4a8a4a'), 1.8); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(19, -23); c.quadraticCurveTo(34, -25, 46, -13); c.stroke(); poly(c, [[26, 3], [40, 3], [36, 13], [28, 11]]); fs(c, '#5aa04a', 1.5); gem(33, 0, 3.6, '#fffbd0', '#3fc05a'); }
   if (k === 'hero122') { grip(-13, 12, '#8a5a2e', 6); for (const s of [1, -1]) limb(c, [[11, 0], [20, s * 5], [30, s * 13]], 5.4, '#8a5a2e'); c.strokeStyle = INK; c.lineWidth = 4.4; c.lineCap = 'round'; for (const s of [1, -1]) { c.beginPath(); c.moveTo(29, s * 13); c.lineTo(4, s * 3); c.stroke(); } c.strokeStyle = '#ff6a4a'; c.lineWidth = 2.4; for (const s of [1, -1]) { c.beginPath(); c.moveTo(29, s * 13); c.lineTo(4, s * 3); c.stroke(); } rr(c, 0, -5, 7, 10, 2.4); fs(c, '#5a3420', 1.3); el(c, 3, 0, 4.6); fs(c, rg(c, 3, 0, 5, '#d8f08a', '#6a8a2a'), 1.3); }
+  if (k === 'dersh0') { glow(34, 0, 30, 'rgba(255,190,70,.45)'); grip(-15, 6, '#5a1a1a', 6.4); el(c, -16, 0, 4.4); fs(c, '#ff4a3a', 1.5); poly(c, [[6, -14], [12, -11], [12, 11], [6, 14], [1, 5], [1, -5]]); fs(c, lg(c, 0, -14, 0, 14, '#ffe89a', '#c8801a'), 1.8); poly(c, [[11, -9], [48, -11], [64, 0], [48, 11], [11, 9]]); fs(c, lg(c, 0, -11, 0, 11, '#ffffff', '#ffd98a', '#d8782a'), 2.2); poly(c, [[12, -2.4], [54, 0], [12, 2.4]]); fs(c, '#ff5a3a', 1); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, -6.4); c.lineTo(47, -8.4); c.stroke(); }
+  if (k === 'dersh1') { grip(-16, 28, '#7a4a22', 5.6); poly(c, [[22, -6], [52, -11], [59, -6], [59, 6], [52, 11], [22, 6]]); fs(c, lg(c, 0, -11, 0, 11, '#c88a4a', '#8a5426', '#4a2a14'), 2.1); for (const x of [29, 40, 51]) { rr(c, x, -11, 4.4, 22, 1.6); fs(c, lg(c, 0, -11, 0, 11, '#ffe89a', '#c8801a'), 1.3); } for (const [x, y] of [[35, -5], [35, 5], [46.5, -5.5], [46.5, 5.5]]) { el(c, x, y, 2.6); fs(c, '#e8ecf4', 1.2); } }
+  if (k === 'dersh2') { c.save(); c.translate(14, 0); glow(0, 0, 30, 'rgba(255,210,90,.4)'); el(c, 0, 0, 23); fs(c, lg(c, -20, -20, 20, 20, '#ffe89a', '#c8801a'), 2.3); el(c, 0, 0, 17.5); fs(c, rg(c, -5, -6, 26, '#ff7a5a', '#a01424'), 1.6); star(0, 0, 13, 5.6, '#ffe07a'); for (let q = 0; q < 8; q++) { const a = q / 8 * TAU; el(c, Math.cos(a) * 20.2, Math.sin(a) * 20.2, 1.7); fs(c, '#fff6d8', .8); } c.restore(); }
 }
 const WI = w => Math.min(2, Save.d.wep[w] || 0);
 // بيحط السلاح على فريم: a = [x, y, زاوية, ورا؟]
