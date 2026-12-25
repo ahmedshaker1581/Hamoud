@@ -31,7 +31,9 @@ window.Net = {
   stop() { this.on = false; this.fbd = 0; clearTimeout(this.fb); this.rl.forEach(q => q.close()); this.rl = []; document.body.classList.remove('co'); try { const s = UI.scene(); if (s && s.mate) { s.mate.destroy(); s.mate = null; } this.c && this.c.close(); this.peer && this.peer.destroy(); } catch (e) {} this.c = this.peer = null; $('#cbox').hidden = true; $('#cgo').hidden = true; },
   send(d) { if (this.c && this.c.open) this.c.send(d); }, ev(d) { if (this.on && !this.mute && UI.scene().mate) this.send(d); },
   // بداية المرحلة عند الاتنين
-  go(lv) { this.dead = new Set(); if (this.on && this.host) this.send({ t: 'go', lv, df: Save.d.diff, day: LEVELS[MODE.day].key }); },
+  go(lv) { this.dead = new Set(); if (this.host) this.rdy = 0; if (this.on && this.host) this.send({ t: 'go', lv, df: Save.d.diff, day: LEVELS[MODE.day].key }); },
+  // بنستنى الجهازين يجهزوا عشان الدخلة تشتغل عند الاتنين في نفس اللحظة
+  async both() { this.send({ t: 'rd' }); for (let i = 0; i < 80 && this.on && !this.rdy; i++) await new Promise(q => setTimeout(q, 100)); this.rdy = 0; },
   join(s) { s.mate = null; s.camt = null; s.lock = 0; s.wt2 = s.wtm = s.gw = s.lg = 0; s.down = 0; if (!this.on) return; this.dead = this.dead || new Set(); this.sq = 0; this.shots = new WeakSet(); this.mkMate(s); },
   async mkMate(s) {
     const h = this.him || { w: 'loly', f: 0, p: 0 }, k = h.w + '_' + h.f + '_' + h.p; if (!s.textures.exists(k)) { const b = BASE(h.w, h.f), had = !!IMG[b]; await loadArt([b]); IMG[k] = composeHero(h.w, h.f, h.p); if (!had) delete IMG[b]; heroTex(s, k); UI.made = [...new Set([...(UI.made || []), k])]; } if (UI.scene() !== s || !this.on || !s.p) return;
@@ -64,7 +66,7 @@ window.Net = {
   got(d) {
     const s = UI.scene(), m = s.mate, live = s.p && !s.demo; if (!d || typeof d !== 'object') return;
     if (d.t === 'hi') { if (!HEROES[d.w]) return; this.him = { w: d.w, f: Math.max(0, Math.min(4, d.f | 0)), p: Math.max(0, Math.min(2, d.p | 0)) }; if (live) this.mkMate(s); return; }
-    if (d.t === 'go') { if (this.host || !LEVELS[d.lv]) return; Save.d.diff = Math.max(0, Math.min(3, d.df | 0)); this.dead = new Set(); this.bs = null; UI.lv = d.lv; UI.start(d.lv); return; }
+    if (d.t === 'go') { if (this.host || !LEVELS[d.lv]) return; Save.d.diff = Math.max(0, Math.min(3, d.df | 0)); this.dead = new Set(); this.bs = null; this.rdy = 0; UI.lv = d.lv; if (Film.on) Film.end(); UI.start(d.lv, 1); return; } if (d.t === 'rd') { this.rdy = 1; return; }
     if (d.t === 'c1') { UI.toast('صاحبك جاهز'); return; } if (!live || !m) return;
     if (d.t === 'p') { m.tx = +d.x || 0; m.ty = +d.y || 0; m.face = d.f < 0 ? -1 : 1; m.an = String(d.a); m.gone = d.g; m.v = Math.max(300, Math.min(2000, +d.v || 550)); if (!this.host && d.b !== undefined) { if (d.b && !s.boss && s.arena && !s.goal) { s.arena.on = true; s.bossStart(); } this.bs = d.b || null; } return; }
     if (d.t === 'pl') { this.pull(s, +d.x || m.tx, (+d.y || 500) - 60); return; }
