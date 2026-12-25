@@ -1,16 +1,5 @@
 // ===== أصوات الأبطال =====
 const LINES = {hamo: ['خد دي!', 'بركان حمّودة!', 'رجّعنا النّور!'], loly: ['هوا!', 'إعصار لولي!', 'محدّش أسرع منّي!'], yassin: ['على فوق!', 'نيازك ياسين!', 'الجبل معانا!'], oday: ['في لمحة!', 'صواعق عديّ!', 'أسرع من البرق!'], maria: ['هوبّا!', 'زلزال ماريا!', 'فوق السّحاب!'], farida: ['نور!', 'ليزر فريدة!', 'المدينة نوّرت!'], fayrouz: ['موجة!', 'تسونامي فيروز!', 'البحر بيغنّي!'], rayan: ['هوب!', 'قبضة ريّان!', 'أنا قدّها!'], hoor: ['برد!', 'عاصفة حور!', 'التّلج داب!'], amouna: ['زززّ!', 'سرب أمّونة!', 'عسل يا جماعة!'], hana: ['واحد اتنين!', 'حفلة هنا!', 'غنّوا معايا!']}, LI = { hit: 0, ult: 1, win: 2 };
-// أصوات الأبطال: 11 جملة لكل بطل، متسجلة ومتحطة مع اللعبة
-const Vox = {
-  raw: null, buf: {}, last: 0, cur: null, pr: 0, V: { hit: ['hit0', 'hit1', 'hit2'], hurt: ['hurt0', 'hurt1'] }, P: { hit: 0, pow: 0, hurt: 1, go: 1, boss: 2, s3: 2, ult: 3, win: 3 }, rot: {},
-  load() { return this.ld || (this.ld = (typeof VOX === 'string' ? fetch(VOX).then(r => { if (!r.ok) throw r.status; return r.json(); }) : Promise.resolve(VOX)).then(j => { this.raw = j; }).catch(() => { this.ld = null; })); },
-  async get(k) { if (this.buf[k]) return this.buf[k]; await this.load(); const s = this.raw && this.raw[k]; if (!s || !Snd.ctx) return null; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return this.buf[k] = await new Promise((ok, no) => { const p = Snd.ctx.decodeAudioData(u.buffer, ok, no); if (p && p.catch) p.catch(no); }); },
-  // كل بطل صوت واحد في نفس الوقت، والقاضية بتقطع أي كلام
-  async say(w, k) {
-    const now = performance.now(), pr = this.P[k] || 0; if (!Snd.ctx || now < this.last && pr <= this.pr) return false; const v = this.V[k]; let q = k; if (v) { const i = this.rot[w + k] = ((this.rot[w + k] ?? Math.floor(Math.random() * v.length)) + 1) % v.length; q = v[i]; } const T1 = this.tk = (this.tk || 0) + 1; this.last = now + 700; this.pr = pr;
-    let b; try { b = await this.get(w + '_' + q); } catch (e) {} if (!b || T1 !== this.tk || performance.now() - now > 900) return false; try { this.cur && this.cur.stop(); } catch (e) {} const s = Snd.ctx.createBufferSource(), g = Snd.ctx.createGain(); g.gain.value = 1.5; s.buffer = b; s.connect(g); g.connect(Snd.sg); s.start(); this.cur = s; this.now = w + '_' + q; this.last = performance.now() + b.duration * 1000 + (pr ? 150 : 900); return true;
-  }
-};
 const Rec = {
   buf: {}, db: null,
   open() { return this.db || (this.db = new Promise((ok, no) => { const q = indexedDB.open('hamouda-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onsuccess = () => ok(q.result); q.onerror = no; })); },
