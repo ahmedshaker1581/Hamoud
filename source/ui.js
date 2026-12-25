@@ -54,7 +54,7 @@ const UI = {
   mute(m) { Save.d.mute = m; Save.put(); Snd.set(!m); document.querySelectorAll('.snd').forEach(b => { b.textContent = m ? 'الصوت مقفول' : 'الصوت شغال'; b.setAttribute('aria-pressed', !m); }); }
 };
 const stars = a => `<span class="sts">${[0, 1, 2].map(i => `<i class="${a && a[i] ? 'f' : ''}"></i>`).join('')}</span>`;
-const SHOTI = { fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi' };
+const SHOTI = { fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi', bees: 'bee1', notes: 'note' };
 const kcC = {}; function kc(i) { if (kcC[i] === undefined) { const b = new LB(); LEVELS[i].build(b); kcC[i] = b.o.filter(o => o.k === 'kahk').length; } return kcC[i]; }
 function size() { const v = window.visualViewport, w = Math.round(document.documentElement.clientWidth || innerWidth), h = Math.round(Math.max(innerHeight, v && v.scale === 1 ? v.height : 0)); document.body.classList.toggle('port', w / h < 1.2); document.body.classList.toggle('big', Math.min(w, h) >= 600); document.body.style.height = h + 'px'; return [w, h]; }
 function dpr() { return Math.min(window.devicePixelRatio || 1, [1.35, 2, 2.6][QL()]); }

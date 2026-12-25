@@ -9,7 +9,9 @@ const HEROES = {
   farida: { n: 'فريدة', girl: 1, c: '#ffb52e', fits: ['كاجوال', 'الأميرة', 'الجنية', 'الشيف', 'الملكة الفرعونية'], ult: { n: 'ليزر فريدة', k: 'beam', t: 'beam', c: ['#fff3a8', '#ffb52e', '#e0562a'] } },
   fayrouz: { n: 'فيروز', girl: 1, c: '#28a9d8', fits: ['فستان البحر', 'الساحرة', 'الجنية', 'البطلة الخارقة', 'الملكة الفرعونية'], ult: { n: 'تسونامي فيروز', k: 'wave', t: 'tsunami', c: ['#c9fbff', '#28a9d8', '#0f4f9e'] } },
   rayan: { n: 'ريان', c: '#e8362a', fits: ['كاجوال', 'الشيف', 'الصعيدي', 'البطل الخارق', 'الملك'], ult: { n: 'قبضة ريان', k: 'fist', t: 'fist', c: ['#ffcf5e', '#e8362a', '#5a0f1c'] } },
-  hoor: { n: 'حور', girl: 1, c: '#8fd8ff', fits: ['فستان الورد', 'الأميرة', 'الملكة الفرعونية', 'القرصانة', 'الجنية'], ult: { n: 'عاصفة حور', k: 'rise', t: 'ice', c: ['#ffffff', '#8fd8ff', '#3f7fd0'] } }
+  hoor: { n: 'حور', girl: 1, c: '#8fd8ff', fits: ['فستان الورد', 'الأميرة', 'الملكة الفرعونية', 'القرصانة', 'الجنية'], ult: { n: 'عاصفة حور', k: 'rise', t: 'ice', c: ['#ffffff', '#8fd8ff', '#3f7fd0'] } },
+  amouna: { n: 'أمونة', girl: 1, c: '#ffb01f', fits: ['بنت النحل', 'المزارعة', 'الأميرة', 'الجنية', 'الملكة الفرعونية'], ult: { n: 'سرب أمونة', k: 'swarm', t: 'bee1', c: ['#fff0a0', '#ffb01f', '#8a4a10'] } },
+  hana: { n: 'هنا', girl: 1, c: '#ff5aa8', fits: ['نجمة النغم', 'الأميرة', 'الساحرة', 'البطلة الخارقة', 'الجنية'], ult: { n: 'حفلة هنا', k: 'song', t: 'note', c: ['#ffd5f0', '#ff5aa8', '#6a2ac8'] } }
 };
 const HKEYS = Object.keys(HEROES), FITS = {}, HULT = {}; HKEYS.forEach(k => { FITS[k] = HEROES[k].fits; HULT[k] = HEROES[k].ult; });
 const GIRL = w => !!HEROES[w].girl, NEXT = w => HKEYS[(HKEYS.indexOf(w) + 1) % HKEYS.length], BASE = (w, f) => 'h_' + w + f;
@@ -23,7 +25,9 @@ const SKL = {
   farida: { a: 'halo', al: 'هالة', p: 'laser', pl: 'ليزر', spd: 280, c: 0xffd75e, ha: 'هالة فريدة: دايرة نور كبيرة حواليها', hp: 'ليزر فريدة: خط نور بيعدّي في كل حاجة' },
   fayrouz: { a: 'surf', al: 'موجة', p: 'bubbles', pl: 'فقاقيع', spd: 285, c: 0x5fd8ff, ha: 'موجة فيروز: بتتزحلق على المية وتكسح', hp: 'فقاقيع فيروز: بتحبس الوحوش وترفعهم' },
   rayan: { a: 'slam', al: 'دبّة', p: 'quake', pl: 'هزّة', spd: 272, c: 0xff6a3a, ha: 'دبّة ريان: انزل بيها من فوق وتكسر اللي حواليك', hp: 'هزّة ريان: موجتين على الأرض يمين وشمال' },
-  hoor: { a: 'slide', al: 'زحلقة', p: 'shards', pl: 'تلج', spd: 288, c: 0xbfeaff, ha: 'زحلقة حور: بتعدّي من تحت وتكسح', hp: 'تلج حور: بيجمّد الوحوش لحد ما يتكسروا' }
+  hoor: { a: 'slide', al: 'زحلقة', p: 'shards', pl: 'تلج', spd: 288, c: 0xbfeaff, ha: 'زحلقة حور: بتعدّي من تحت وتكسح', hp: 'تلج حور: بيجمّد الوحوش لحد ما يتكسروا' },
+  amouna: { a: 'sting', al: 'لسعة', p: 'bees', pl: 'نحل', spd: 292, c: 0xffc63a, ha: 'لسعة أمونة: بتطير زي النحلة وتلسع في سكتها', hp: 'نحل أمونة: 3 نحلات بيدوّروا على الوحوش لوحدهم' },
+  hana: { a: 'beat', al: 'دقّة', p: 'notes', pl: 'نغمة', spd: 286, c: 0xff7ac0, ha: 'دقّة هنا: موجتين صوت بيزقوا كل اللي حواليها', hp: 'نغمات هنا: بتنطّ على الأرض وتخبط كل اللي يقابلها' }
 };
 // أسلحة كل بطل: r = الطول، c = لون الضربة
 const WEP = {
@@ -35,7 +39,9 @@ const WEP = {
   farida: [{ n: 'نصل النور', r: 18, c: 0xffe27a }, { n: 'عصاية النجمة', r: 14, c: 0xffb0e0 }, { n: 'ميكروفون الليزر', r: 6, c: 0xc9a2ff }],
   fayrouz: [{ n: 'شوكة البحر', r: 26, c: 0x5fd8ff }, { n: 'عصاية المرجان', r: 14, c: 0xff9ab0 }, { n: 'شمسية الموج', r: 18, c: 0x9ff0ff }],
   rayan: [{ n: 'قفاز الحديد', r: 6, c: 0xff6a4a }, { n: 'كورة السلسلة', r: 20, c: 0xc8d2e0 }, { n: 'مطرقة العمدة', r: 16, c: 0xffcf5e }],
-  hoor: [{ n: 'عصاية الندفة', r: 14, c: 0xbfeaff }, { n: 'سيف الكريستال', r: 16, c: 0xa8d8ff }, { n: 'قوس الورد', r: 10, c: 0xff9ab8 }]
+  hoor: [{ n: 'عصاية الندفة', r: 14, c: 0xbfeaff }, { n: 'سيف الكريستال', r: 16, c: 0xa8d8ff }, { n: 'قوس الورد', r: 10, c: 0xff9ab8 }],
+  amouna: [{ n: 'مغرفة العسل', r: 16, c: 0xffc63a }, { n: 'زهرة عباد الشمس', r: 18, c: 0xffe27a }, { n: 'شبكة الفراشات', r: 22, c: 0xd5f5a0 }],
+  hana: [{ n: 'عود النغم', r: 16, c: 0xff9ac8 }, { n: 'رِق الفرح', r: 8, c: 0xffe89a }, { n: 'مضرب الطبلة', r: 16, c: 0xc9a2ff }]
 };
 // السلاح مرسوم ناحية اليمين والإيد عند الصفر
 function drawWeapon(c, w, i) {
@@ -71,6 +77,12 @@ function drawWeapon(c, w, i) {
   if (k === 'hoor0') { grip(-14, 26, '#dfeaff', 4); glow(38, 0, 26, 'rgba(160,220,255,.65)'); for (const lw of [5.4, 2.8]) { c.strokeStyle = lw > 4 ? '#3f6fc0' : '#f0fbff'; c.lineWidth = lw; c.lineCap = 'round'; for (let q = 0; q < 6; q++) { c.save(); c.translate(38, 0); c.rotate(q / 6 * TAU); c.beginPath(); c.moveTo(0, 0); c.lineTo(15, 0); c.moveTo(8, 0); c.lineTo(12, -4); c.moveTo(8, 0); c.lineTo(12, 4); c.stroke(); c.restore(); } } gem(38, 0, 3.6, '#fff', '#5fb8ff'); }
   if (k === 'hoor1') { glow(32, 0, 28, 'rgba(140,210,255,.45)'); grip(-9, 7, '#7a98d8'); poly(c, [[8, -6], [28, -8.6], [54, 0], [28, 8], [8, 6]]); fs(c, lg(c, 0, -8, 0, 8, '#ffffff', '#a8e0ff', '#5a8fe0'), 1.7); poly(c, [[8, -6], [28, -8.6], [30, 0], [8, 0]]); fs(c, 'rgba(255,255,255,.55)', 0); c.strokeStyle = 'rgba(80,130,210,.7)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(8, 0); c.lineTo(30, 0); c.lineTo(54, 0); c.moveTo(28, -8.6); c.lineTo(30, 0); c.lineTo(28, 8); c.stroke(); poly(c, [[3, -10], [8, -4], [8, 4], [3, 10], [5, 0]]); fs(c, '#d5f0ff', 1.5); }
   if (k === 'hoor2') { c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-6, -29); c.lineTo(-10, 0); c.lineTo(-6, 29); c.stroke(); const P = () => { c.beginPath(); c.moveTo(-6, -29); c.quadraticCurveTo(12, -22, 3, 0); c.quadraticCurveTo(12, 22, -6, 29); }; P(); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); P(); c.strokeStyle = '#e8708a'; c.lineWidth = 4; c.stroke(); for (const y of [-19, 19]) { for (let q = 0; q < 5; q++) { const a = q / 5 * TAU; el(c, 5 + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, 2.8); fs(c, '#ffc2d0', 1); } el(c, 5, y, 2); fs(c, '#ffc93c', 0); } poly(c, [[-10, -1], [26, -1], [26, -4], [36, 0], [26, 4], [26, 1], [-10, 1]]); fs(c, '#d5f0ff', 1.3); }
+  if (k === 'amouna0') { grip(-14, 26, '#a5683a', 4.6); for (let q = 0; q < 5; q++) { el(c, 27 + q * 5, 0, 3.2, [7, 10, 11, 10, 7][q]); fs(c, lg(c, 0, -11, 0, 11, '#e8a860', '#a5683a'), 1.5); } c.beginPath(); c.moveTo(26, 4); c.quadraticCurveTo(30, 19, 33, 9); c.quadraticCurveTo(38, 25, 42, 9); c.quadraticCurveTo(47, 17, 49, 3); c.quadraticCurveTo(38, 11, 26, 4); fs(c, lg(c, 0, 2, 0, 22, '#ffe27a', '#ff9a1f'), 1.4); }
+  if (k === 'amouna1') { grip(-16, 28, '#4a9a3a', 4); c.beginPath(); c.moveTo(12, 0); c.quadraticCurveTo(16, -13, 26, -11); c.quadraticCurveTo(22, -3, 12, 0); fs(c, '#6ccb52', 1.3); for (let q = 0; q < 13; q++) { c.save(); c.translate(43, 0); c.rotate(q / 13 * TAU); el(c, 13, 0, 7, 3.5); fs(c, q % 2 ? '#ffc93c' : '#ffe06a', 1.2); c.restore(); } el(c, 43, 0, 9); fs(c, rg(c, 43, 0, 10, '#a5683a', '#4a2818'), 1.6); c.fillStyle = '#d99a5c'; for (let q = 0; q < 8; q++) { el(c, 43 + Math.cos(q * 2.4) * q * .8, Math.sin(q * 2.4) * q * .8, .9); c.fill(); } }
+  if (k === 'amouna2') { grip(-20, 34, '#c8a060', 4); c.beginPath(); c.moveTo(38, -13); c.quadraticCurveTo(50, 26, 66, 22); c.quadraticCurveTo(66, 2, 58, -13); c.closePath(); fs(c, 'rgba(240,255,220,.62)', 1.3); c.strokeStyle = 'rgba(90,140,70,.55)'; c.lineWidth = .9; for (let q = 0; q < 4; q++) { c.beginPath(); c.moveTo(42 + q * 5, -10); c.lineTo(52 + q * 4, 19); c.moveTo(42 + q * 3, -4 + q * 6); c.lineTo(62, -6 + q * 6); c.stroke(); } el(c, 48, -13, 13, 4.6); c.strokeStyle = INK; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#ffc93c'; c.lineWidth = 2.4; c.stroke(); c.lineWidth = 3; c.strokeStyle = '#c8a060'; c.beginPath(); c.moveTo(32, 0); c.lineTo(37, -11); c.stroke(); }
+  if (k === 'hana0') { grip(14, 48, '#5a2f1a', 5.4); poly(c, [[46, -4], [58, -13], [61, -8], [51, 3]]); fs(c, '#5a2f1a', 1.5); for (const [x, y] of [[50, -11], [55, -15]]) { el(c, x, y, 2); fs(c, G, 1); } c.beginPath(); c.moveTo(20, -4); c.bezierCurveTo(6, -21, -20, -17, -20, 0); c.bezierCurveTo(-20, 17, 6, 21, 20, 4); c.closePath(); fs(c, lg(c, -18, -14, 14, 16, '#ff9ac8', '#e8407a', '#8a1f5a'), 2); el(c, -3, 0, 5.4); fs(c, '#3a1024', 1.4); c.strokeStyle = '#ffe27a'; c.lineWidth = 1.8; c.beginPath(); c.arc(-3, 0, 8, 0, TAU); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = .8; for (const y of [-1.6, 0, 1.6]) { c.beginPath(); c.moveTo(-14, y); c.lineTo(48, y * .8); c.stroke(); } }
+  if (k === 'hana1') { c.save(); c.translate(15, 0); el(c, 0, 0, 18); fs(c, lg(c, -16, -16, 16, 16, '#ff8ad0', '#a02a8a'), 2); el(c, 0, 0, 13.4); fs(c, rg(c, 0, 0, 15, '#fffaf0', '#f0d8b8'), 1.4); star(0, 0, 7, 3, '#ff5aa8'); for (let q = 0; q < 7; q++) { const a = q / 7 * TAU + .3; el(c, Math.cos(a) * 16.6, Math.sin(a) * 16.6, 3.6, 2.2, a + 1.57); fs(c, G, 1.1); } c.restore(); }
+  if (k === 'hana2') { grip(-14, 30, '#8a5ad8', 4.8); for (const x of [-6, 6, 18]) { rr(c, x, -2.6, 3, 5.2, 1); fs(c, '#ffd84a', 0); } el(c, 38, 0, 12, 10.6); fs(c, rg(c, 38, 0, 13, '#fff0fa', '#ff7ac0'), 2); star(38, 0, 6, 2.6, '#ffd84a'); glow(38, 0, 20, 'rgba(255,140,210,.5)'); }
 }
 const WI = w => Math.min(2, Save.d.wep[w] || 0);
 // بيحط السلاح على فريم: a = [x, y, زاوية, ورا؟]
