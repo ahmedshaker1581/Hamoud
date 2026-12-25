@@ -4,7 +4,7 @@ def f(name,path,rng): return "@font-face{font-family:%s;src:url(data:font/woff2;
 ar='U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF';la='U+0000-00FF,U+2000-206F'
 fonts=''.join([f('Lalezar','lalezar/files/lalezar-arabic-400-normal.woff2',ar),f('Lalezar','lalezar/files/lalezar-latin-400-normal.woff2',la),f('Baloo','baloo-bhaijaan-2/files/baloo-bhaijaan-2-arabic-700-normal.woff2',ar),f('Baloo','baloo-bhaijaan-2/files/baloo-bhaijaan-2-latin-700-normal.woff2',la)])
 ph=(r/'node_modules/phaser/dist/phaser-arcade-physics.min.js').read_text();A=sorted((r/'art_final').glob('*.webp'))
-js='<script>/* PeerJS, MIT License, https://peerjs.com */\n'+(r/'node_modules/peerjs/dist/peerjs.min.js').read_text().replace('//# sourceMappingURL=peerjs.min.js.map','')+'</script>\n'+''.join('<script>\n'+(s/n).read_text()+'</script>\n' for n in ['art.js','anch.js','wear.js','audio.js','levels.js','game.js','extra.js','chal.js','film.js','duo.js','net.js','ui.js'])
+js='<script>/* PeerJS, MIT License, https://peerjs.com */\n'+(r/'node_modules/peerjs/dist/peerjs.min.js').read_text().replace('//# sourceMappingURL=peerjs.min.js.map','')+'</script>\n'+''.join('<script>\n'+(s/n).read_text()+'</script>\n' for n in ['art.js','bg.js','anch.js','wear.js','audio.js','levels.js','game.js','extra.js','chal.js','film.js','duo.js','net.js','ui.js'])
 def page(art,head=''): return (s/'page.html').read_text().replace('/*FONTS*/',fonts).replace('<style>',head+'<style>',1).replace('<!--SCRIPTS-->','<script>/* Phaser 3.90.0, MIT License, https://phaser.io */\n'+ph+'</script>\n<script>\nconst ART = '+json.dumps(art)+';\n</script>\n'+js)
 o=r/'out';h={p.stem:hashlib.md5(p.read_bytes()).hexdigest()[:8] for p in A}
 one=page({p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in A});(o/'index.html').write_text(one);(o/'hamouda-loly.html').write_text(one)
@@ -16,6 +16,6 @@ v=hashlib.md5(site.encode()).hexdigest()[:8]
 from PIL import Image,ImageDraw
 im=Image.new('RGB',(512,512),(74,42,120));d=ImageDraw.Draw(im)
 for i in range(512,0,-4): t=i/512;d.ellipse([256-i*.62,230-i*.62,256+i*.62,230+i*.62],fill=(int(255-150*t),int(190-130*t),int(80+60*t)))
-q=Image.open(r/'art3/hamo0.png').crop((0,0,480,384)).crop(( 130,10,370,260)).resize((500,520),Image.LANCZOS);im.paste(q,(6,20),q)
+q=Image.open(r/'art_final/h_hamo0.webp').convert('RGBA').crop((0,0,480,384)).crop(( 130,10,370,260)).resize((500,520),Image.LANCZOS);im.paste(q,(6,20),q)
 for n in(180,192,512): im.resize((n,n),Image.LANCZOS).save(w/f'icon-{n}.png')
 (w/'.nojekyll').write_text('');print('single',len(one)//1024,'KB  site html',len(site)//1024,'KB')

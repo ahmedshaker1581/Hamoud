@@ -1,17 +1,18 @@
-// ===== الأبطال: شخصيات أنمي ثلاثية الأبعاد (VRoid, CC0) متصوّرة فريم فريم، والسلاح بيتركّب في الإيد =====
+// ===== الأبطال: رسومات تشيبي متفصّلة لمفاصل، والسلاح بيتركّب في الإيد =====
 const HS = 2.4; // دقة صور الأبطال
 const HEROES = {
-  hamo: { n: 'حمودة', c: '#ff7a2e', fits: ['الفارس', 'الملك', 'الساحر', 'الفرعون', 'الصعيدي'], ult: { n: 'بركان حمودة', k: 'rise', t: 'flame', c: ['#ffd25e', '#ff5a1f', '#b3122e'] } },
-  loly: { n: 'لولي', girl: 1, c: '#25b9c9', fits: ['النينجا', 'الأميرة', 'الساحرة', 'الملكة الفرعونية', 'الجنية'], ult: { n: 'إعصار لولي', k: 'spin', t: 'twister', c: ['#d5fbff', '#25b9c9', '#1a5f9c'] } },
-  yassin: { n: 'ياسين', c: '#d8452e', fits: ['المستكشف', 'البطل الخارق', 'القرصان', 'الشيف', 'الملك'], ult: { n: 'نيازك ياسين', k: 'fall', t: 'meteor', c: ['#ffe37a', '#d8452e', '#3a1230'] } },
-  oday: { n: 'عدي', c: '#f2b61f', fits: ['نينجا الليل', 'القرصان', 'الفرعون', 'الساحر', 'البطل الخارق'], ult: { n: 'صواعق عدي', k: 'bolt', t: 'bolt', c: ['#fffbd0', '#f2b61f', '#4a3aa0'] } },
-  maria: { n: 'ماريا', girl: 1, c: '#8f73ff', fits: ['المغامرة', 'القرصانة', 'الأميرة', 'الساحرة', 'الجنية'], ult: { n: 'زلزال ماريا', k: 'rise', t: 'spikes', c: ['#e3d8ff', '#8f73ff', '#3f2aa8'] } },
-  farida: { n: 'فريدة', girl: 1, c: '#ffb52e', fits: ['كاجوال', 'الأميرة', 'الجنية', 'الشيف', 'الملكة الفرعونية'], ult: { n: 'ليزر فريدة', k: 'beam', t: 'beam', c: ['#fff3a8', '#ffb52e', '#e0562a'] } },
-  fayrouz: { n: 'فيروز', girl: 1, c: '#28a9d8', fits: ['فستان البحر', 'الساحرة', 'الجنية', 'البطلة الخارقة', 'الملكة الفرعونية'], ult: { n: 'تسونامي فيروز', k: 'wave', t: 'tsunami', c: ['#c9fbff', '#28a9d8', '#0f4f9e'] } },
-  rayan: { n: 'ريان', c: '#e8362a', fits: ['كاجوال', 'الشيف', 'الصعيدي', 'البطل الخارق', 'الملك'], ult: { n: 'قبضة ريان', k: 'fist', t: 'fist', c: ['#ffcf5e', '#e8362a', '#5a0f1c'] } },
-  hoor: { n: 'حور', girl: 1, c: '#8fd8ff', fits: ['فستان الورد', 'الأميرة', 'الملكة الفرعونية', 'القرصانة', 'الجنية'], ult: { n: 'عاصفة حور', k: 'rise', t: 'ice', c: ['#ffffff', '#8fd8ff', '#3f7fd0'] } },
-  amouna: { n: 'أمونة', girl: 1, c: '#ffb01f', fits: ['بنت النحل', 'المزارعة', 'الأميرة', 'الجنية', 'الملكة الفرعونية'], ult: { n: 'سرب أمونة', k: 'swarm', t: 'bee1', c: ['#fff0a0', '#ffb01f', '#8a4a10'] } },
-  hana: { n: 'هنا', girl: 1, c: '#ff5aa8', fits: ['نجمة النغم', 'الأميرة', 'الساحرة', 'البطلة الخارقة', 'الجنية'], ult: { n: 'حفلة هنا', k: 'song', t: 'note', c: ['#ffd5f0', '#ff5aa8', '#6a2ac8'] } }
+  hamo: { n: 'حمودة', c: '#ff7a2e', fits: ['بطل المدينة', 'بطل البحر', 'نجم الكرة', 'بطل النجوم الذهبي'], ult: { n: 'بركان حمودة', k: 'rise', t: 'flame', c: ['#ffd25e', '#ff5a1f', '#b3122e'] } },
+  loly: { n: 'لولي', girl: 1, c: '#25b9c9', fits: ['أميرة الوردي', 'أميرة البحر', 'أميرة التلج', 'أميرة النجوم الذهبية'], ult: { n: 'إعصار لولي', k: 'spin', t: 'twister', c: ['#d5fbff', '#25b9c9', '#1a5f9c'] } },
+  yassin: { n: 'ياسين', c: '#d8452e', fits: ['مستكشف الجبل', 'متسلق التلج', 'كشاف الغابة', 'صياد الكنوز'], ult: { n: 'نيازك ياسين', k: 'fall', t: 'meteor', c: ['#ffe37a', '#d8452e', '#3a1230'] } },
+  oday: { n: 'عدي', c: '#f2b61f', fits: ['صاحب البرق', 'نينجا الليل', 'عاصفة التلج', 'برق بنفسجي'], ult: { n: 'صواعق عدي', k: 'bolt', t: 'bolt', c: ['#fffbd0', '#f2b61f', '#4a3aa0'] } },
+  maria: { n: 'ماريا', girl: 1, c: '#8f73ff', fits: ['طيّارة السما', 'طيّارة الغروب', 'طيّارة السحاب', 'طيّارة الربيع'], ult: { n: 'زلزال ماريا', k: 'rise', t: 'spikes', c: ['#e3d8ff', '#8f73ff', '#3f2aa8'] } },
+  farida: { n: 'فريدة', girl: 1, c: '#ffb52e', fits: ['المخترعة', 'عالمة النار', 'مهندسة الفضا', 'ساحرة النور'], ult: { n: 'ليزر فريدة', k: 'beam', t: 'beam', c: ['#fff3a8', '#ffb52e', '#e0562a'] } },
+  fayrouz: { n: 'فيروز', girl: 1, c: '#28a9d8', fits: ['أميرة الموج', 'حورية المرجان', 'لؤلؤة البحر', 'شمس الشاطئ'], ult: { n: 'تسونامي فيروز', k: 'wave', t: 'tsunami', c: ['#c9fbff', '#28a9d8', '#0f4f9e'] } },
+  rayan: { n: 'ريان', c: '#e8362a', fits: ['قلب الأسد', 'بطل الشارع', 'كابتن الملعب', 'ملك الإيقاع'], ult: { n: 'قبضة ريان', k: 'fist', t: 'fist', c: ['#ffcf5e', '#e8362a', '#5a0f1c'] } },
+  hoor: { n: 'حور', girl: 1, c: '#8fd8ff', fits: ['ملكة الجليد', 'وردة التلج', 'أميرة الشفق', 'نسمة الشتا'], ult: { n: 'عاصفة حور', k: 'rise', t: 'ice', c: ['#ffffff', '#8fd8ff', '#3f7fd0'] } },
+  amouna: { n: 'أمونة', girl: 1, c: '#ffb01f', fits: ['بنت عباد الشمس', 'بنت البحر', 'وردة الربيع', 'ملكة الشمس الذهبية'], ult: { n: 'سرب أمونة', k: 'swarm', t: 'bee1', c: ['#fff0a0', '#ffb01f', '#8a4a10'] } },
+  hana: { n: 'هنا', girl: 1, c: '#ff5aa8', fits: ['أميرة القمر', 'أميرة البحر', 'وردة الليل', 'ملكة النجوم الذهبية'], ult: { n: 'حفلة هنا', k: 'song', t: 'note', c: ['#ffd5f0', '#ff5aa8', '#6a2ac8'] } },
+  hero12: { get n() { return (typeof Save !== 'undefined' && (Save.d.hn || '').trim()) || 'بطلك إنت'; }, c: '#3fc05a', fits: ['حارس الغابة', 'بطل البحر', 'بطل النار', 'البطل الذهبي'], ult: { n: 'مطر السهام', k: 'arrows', t: 'arrow', c: ['#eaffb0', '#3fc05a', '#0f5a3a'] } }
 };
 const HKEYS = Object.keys(HEROES), FITS = {}, HULT = {}; HKEYS.forEach(k => { FITS[k] = HEROES[k].fits; HULT[k] = HEROES[k].ult; });
 const GIRL = w => !!HEROES[w].girl, NEXT = w => HKEYS[(HKEYS.indexOf(w) + 1) % HKEYS.length], BASE = (w, f) => 'h_' + w + f;
@@ -27,7 +28,8 @@ const SKL = {
   rayan: { a: 'slam', al: 'دبّة', p: 'quake', pl: 'هزّة', spd: 272, c: 0xff6a3a, ha: 'دبّة ريان: انزل بيها من فوق وتكسر اللي حواليك', hp: 'هزّة ريان: موجتين على الأرض يمين وشمال' },
   hoor: { a: 'slide', al: 'زحلقة', p: 'shards', pl: 'تلج', spd: 288, c: 0xbfeaff, ha: 'زحلقة حور: بتعدّي من تحت وتكسح', hp: 'تلج حور: بيجمّد الوحوش لحد ما يتكسروا' },
   amouna: { a: 'sting', al: 'لسعة', p: 'bees', pl: 'نحل', spd: 292, c: 0xffc63a, ha: 'لسعة أمونة: بتطير زي النحلة وتلسع في سكتها', hp: 'نحل أمونة: 3 نحلات بيدوّروا على الوحوش لوحدهم' },
-  hana: { a: 'beat', al: 'دقّة', p: 'notes', pl: 'نغمة', spd: 286, c: 0xff7ac0, ha: 'دقّة هنا: موجتين صوت بيزقوا كل اللي حواليها', hp: 'نغمات هنا: بتنطّ على الأرض وتخبط كل اللي يقابلها' }
+  hana: { a: 'beat', al: 'دقّة', p: 'notes', pl: 'نغمة', spd: 286, c: 0xff7ac0, ha: 'دقّة هنا: موجتين صوت بيزقوا كل اللي حواليها', hp: 'نغمات هنا: بتنطّ على الأرض وتخبط كل اللي يقابلها' },
+  hero12: { a: 'dive', al: 'انقضاض', p: 'arrows', pl: 'سهام', spd: 300, c: 0x7fe07a, ha: 'انقضاض: بينطّ وينزل على الوحش زي الصقر', hp: 'سهام: 3 سهام طايرة لفوق وتنزل على الوحوش' }
 };
 // أسلحة كل بطل: r = الطول، c = لون الضربة
 const WEP = {
@@ -41,7 +43,8 @@ const WEP = {
   rayan: [{ n: 'قفاز الحديد', r: 6, c: 0xff6a4a }, { n: 'كورة السلسلة', r: 20, c: 0xc8d2e0 }, { n: 'مطرقة العمدة', r: 16, c: 0xffcf5e }],
   hoor: [{ n: 'عصاية الندفة', r: 14, c: 0xbfeaff }, { n: 'سيف الكريستال', r: 16, c: 0xa8d8ff }, { n: 'قوس الورد', r: 10, c: 0xff9ab8 }],
   amouna: [{ n: 'مغرفة العسل', r: 16, c: 0xffc63a }, { n: 'زهرة عباد الشمس', r: 18, c: 0xffe27a }, { n: 'شبكة الفراشات', r: 22, c: 0xd5f5a0 }],
-  hana: [{ n: 'عود النغم', r: 16, c: 0xff9ac8 }, { n: 'رِق الفرح', r: 8, c: 0xffe89a }, { n: 'مضرب الطبلة', r: 16, c: 0xc9a2ff }]
+  hana: [{ n: 'عود النغم', r: 16, c: 0xff9ac8 }, { n: 'رِق الفرح', r: 8, c: 0xffe89a }, { n: 'مضرب الطبلة', r: 16, c: 0xc9a2ff }],
+  hero12: [{ n: 'قوس الغابة', r: 16, c: 0x9fe87a }, { n: 'بلطة الشجر', r: 16, c: 0xd9f08a }, { n: 'نبلة الزيتون', r: 8, c: 0xffd98a }]
 };
 // السلاح مرسوم ناحية اليمين والإيد عند الصفر
 function drawWeapon(c, w, i) {
@@ -83,6 +86,9 @@ function drawWeapon(c, w, i) {
   if (k === 'hana0') { grip(14, 48, '#5a2f1a', 5.4); poly(c, [[46, -4], [58, -13], [61, -8], [51, 3]]); fs(c, '#5a2f1a', 1.5); for (const [x, y] of [[50, -11], [55, -15]]) { el(c, x, y, 2); fs(c, G, 1); } c.beginPath(); c.moveTo(20, -4); c.bezierCurveTo(6, -21, -20, -17, -20, 0); c.bezierCurveTo(-20, 17, 6, 21, 20, 4); c.closePath(); fs(c, lg(c, -18, -14, 14, 16, '#ff9ac8', '#e8407a', '#8a1f5a'), 2); el(c, -3, 0, 5.4); fs(c, '#3a1024', 1.4); c.strokeStyle = '#ffe27a'; c.lineWidth = 1.8; c.beginPath(); c.arc(-3, 0, 8, 0, TAU); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = .8; for (const y of [-1.6, 0, 1.6]) { c.beginPath(); c.moveTo(-14, y); c.lineTo(48, y * .8); c.stroke(); } }
   if (k === 'hana1') { c.save(); c.translate(15, 0); el(c, 0, 0, 18); fs(c, lg(c, -16, -16, 16, 16, '#ff8ad0', '#a02a8a'), 2); el(c, 0, 0, 13.4); fs(c, rg(c, 0, 0, 15, '#fffaf0', '#f0d8b8'), 1.4); star(0, 0, 7, 3, '#ff5aa8'); for (let q = 0; q < 7; q++) { const a = q / 7 * TAU + .3; el(c, Math.cos(a) * 16.6, Math.sin(a) * 16.6, 3.6, 2.2, a + 1.57); fs(c, G, 1.1); } c.restore(); }
   if (k === 'hana2') { grip(-14, 30, '#8a5ad8', 4.8); for (const x of [-6, 6, 18]) { rr(c, x, -2.6, 3, 5.2, 1); fs(c, '#ffd84a', 0); } el(c, 38, 0, 12, 10.6); fs(c, rg(c, 38, 0, 13, '#fff0fa', '#ff7ac0'), 2); star(38, 0, 6, 2.6, '#ffd84a'); glow(38, 0, 20, 'rgba(255,140,210,.5)'); }
+  if (k === 'hero120') { c.strokeStyle = '#fff6d8'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-8, -34); c.lineTo(-14, 0); c.lineTo(-8, 34); c.stroke(); const P = () => { c.beginPath(); c.moveTo(-8, -34); c.bezierCurveTo(2, -34, 14, -18, 6, 0); c.bezierCurveTo(14, 18, 2, 34, -8, 34); }; P(); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); P(); c.strokeStyle = lg(c, 0, -34, 0, 34, '#c88a4a', '#7a4a22', '#c88a4a'); c.lineWidth = 5; c.stroke(); rr(c, 2, -6, 8, 12, 3); fs(c, '#3fa04a', 1.4); for (const [x, y, a] of [[-2, -30, -.6], [8, -18, .3], [8, 18, -.3], [-2, 30, .6]]) { el(c, x + 4, y, 6, 2.8, a); fs(c, '#6cd05a', 1.2); } poly(c, [[-14, -1], [28, -1], [28, -5], [41, 0], [28, 5], [28, 1], [-14, 1]]); fs(c, '#fff0b0', 1.4); glow(34, 0, 16, 'rgba(180,255,120,.6)'); }
+  if (k === 'hero121') { grip(-12, 38, '#7a4a22', 5); c.beginPath(); c.moveTo(24, -3); c.quadraticCurveTo(22, -14, 14, -24); c.quadraticCurveTo(34, -30, 50, -14); c.quadraticCurveTo(44, -6, 42, 3); c.closePath(); fs(c, lg(c, 14, -26, 48, 2, '#f4ffe0', '#a8d88a', '#4a8a4a'), 1.8); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(19, -23); c.quadraticCurveTo(34, -25, 46, -13); c.stroke(); poly(c, [[26, 3], [40, 3], [36, 13], [28, 11]]); fs(c, '#5aa04a', 1.5); gem(33, 0, 3.6, '#fffbd0', '#3fc05a'); }
+  if (k === 'hero122') { grip(-13, 12, '#8a5a2e', 6); for (const s of [1, -1]) limb(c, [[11, 0], [20, s * 5], [30, s * 13]], 5.4, '#8a5a2e'); c.strokeStyle = INK; c.lineWidth = 4.4; c.lineCap = 'round'; for (const s of [1, -1]) { c.beginPath(); c.moveTo(29, s * 13); c.lineTo(4, s * 3); c.stroke(); } c.strokeStyle = '#ff6a4a'; c.lineWidth = 2.4; for (const s of [1, -1]) { c.beginPath(); c.moveTo(29, s * 13); c.lineTo(4, s * 3); c.stroke(); } rr(c, 0, -5, 7, 10, 2.4); fs(c, '#5a3420', 1.3); el(c, 3, 0, 4.6); fs(c, rg(c, 3, 0, 5, '#d8f08a', '#6a8a2a'), 1.3); }
 }
 const WI = w => Math.min(2, Save.d.wep[w] || 0);
 // بيحط السلاح على فريم: a = [x, y, زاوية, ورا؟]
@@ -98,3 +104,4 @@ function composeHero(w, f, wp) {
 }
 // صورة صغيرة للاختيار
 const TW = 150; function thumb(w, f, wp) { const im = IMG['t_' + w + f], cv = document.createElement('canvas'); cv.width = TW * 2; cv.height = FH * 2; if (!im) return cv; const c = cv.getContext('2d'); c.scale(2, 2); c.translate(-(FW - TW) / 2, 0); putWep(c, HANCH[w][f][0], w, Math.min(2, wp), im, 0, 0, im.width, im.height); return cv; }
+const HNAME = w => w === 'hero12' ? (Save.d.hn || '').trim().slice(0, 12) : HEROES[w].n;

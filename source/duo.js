@@ -22,7 +22,7 @@ const Duo = {
   POSE: [['ult1', 'act3'], ['act3', 'ult1'], ['vic', 'vic'], ['cast1', 'ult1'], ['ult1', 'ult1']],
   pick(lv) { const q = this.idx(lv), n = this.SET.length; return { q, k: q * 5 % n, swap: Math.floor(q / n) % 2, pose: this.POSE[(q * 3 + Math.floor(q / n)) % 5] }; },
   async play(lv) {
-    const me = { w: Save.d.who, f: Save.d.fit[Save.d.who] || 0, p: WI(Save.d.who) }, him = Net.him || me; let H2 = Net.host ? [me, him] : [him, me]; const pk = this.pick(lv); if (pk.swap) H2 = [H2[1], H2[0]]; const L = LEVELS[lv], art = L.art ?? lv, tx = k => game.textures.get(k).getSourceImage(), img = [await this.tex(H2[0].w, H2[0].f, H2[0].p), await this.tex(H2[1].w, H2[1].f, H2[1].p)]; await loadArt(['b' + art]);
+    const me = { w: Save.d.who, f: Save.d.fit[Save.d.who] || 0, p: WI(Save.d.who) }, him = Net.him || me; let H2 = Net.host ? [me, him] : [him, me]; const pk = this.pick(lv); if (pk.swap) H2 = [H2[1], H2[0]]; const NM = H2.map(q => q === him && Net.on ? Net.name(q.w) : HEROES[q.w].n), L = LEVELS[lv], art = L.art ?? lv, tx = k => game.textures.get(k).getSourceImage(), img = [await this.tex(H2[0].w, H2[0].f, H2[0].p), await this.tex(H2[1].w, H2[1].f, H2[1].p)]; await loadArt(['b' + art]);
     const bossI = IMG['b' + art], th = THEMES[L.theme], fn = this.SET[pk.k][1], col = H2.map(q => HEROES[q.w].c), box = $('#film'), cv = $('#film canvas'), cap = $('#film p'), r0 = rng(lv + 5), st = Array.from({ length: 70 }, () => [r0(), r0() * .6, r0()]), pets = H2.map(q => [0, 1].map(i => tx('pet_' + q.w + i))), cues = new Set();
     return new Promise(done => {
       let t = 0, last = performance.now(), W = 0, H = 0, c = null, gy = 0, hh = 0, shk = 0, over = 0; const self = this, pos = [[.5, 0], [.5, 0]];
@@ -63,7 +63,7 @@ const Duo = {
         if (!tail) fn(o, t); else { const hop = -Math.sin(o.S(t, self.LEN, self.LEN + .4) * Math.PI) * .22; for (const i of [0, 1]) { o.h(i, hop < -.03 ? 'jump1' : pk.pose[i], o.fx(i), hop, i ? -1 : 1, 1 + .06 * u); } o.cue(self.LEN, 'ready'); o.cue(self.LEN + .4, 'power'); for (const i of [0, 1]) o.shock(o.fx(i), t - self.LEN - .4, i); lit(() => { for (let k = 0; k < 26; k++) { const [x, y, a] = st[k], v = (t * .7 + a) % 1; c.fillStyle = rgba(col[k % 2], 1 - v); c.beginPath(); c.arc(X(x), gy - v * H * .7, 2 + a * 3, 0, TAU); c.fill(); } }); }
         for (const i of [0, 1]) if (tail || t > 2) { const a = tail ? 1 : (t - 2) / .6, x = o.fx(i) + (i ? 1 : -1) * hh * .5 / W, ph = hh * .3, py = Y(-1.02) + Math.sin(t * 4 + i) * 7; c.save(); c.globalAlpha = a; c.translate(X(x), py); c.scale(i ? -1 : 1, 1); c.drawImage(pets[i][Math.floor(t * 8) % 2], -ph / 2, -ph / 2, ph, ph); c.restore(); }
         c.restore(); if (shk) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, (Math.random() - .5) * shk * 2, (Math.random() - .5) * shk * 2); c.restore(); }
-        say(!tail ? HEROES[H2[0].w].n + ' و ' + HEROES[H2[1].w].n : L.mode ? 'سوا في ' + L.t + '!' : 'سوا على ' + BOSS[lv].n + '!');
+        say(!tail ? NM[0] + ' و ' + NM[1] : L.mode ? 'سوا في ' + L.t + '!' : 'سوا على ' + BOSS[lv].n + '!');
         const f = Math.min(1, t / .25, (self.END - t) / .25); if (f < 1) { c.fillStyle = `rgba(255,255,255,${1 - Math.max(0, f)})`; c.fillRect(0, 0, W, H); } self.t = t; if (t >= self.END) return end(); requestAnimationFrame(loop);
       }; requestAnimationFrame(loop);
     });
