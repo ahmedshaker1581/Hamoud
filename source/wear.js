@@ -1,5 +1,5 @@
 // ===== الأبطال: رسومات تشيبي متفصّلة لمفاصل، والسلاح بيتركّب في الإيد =====
-const HS = 2.4; // دقة صور الأبطال
+const HS = PHONE ? 1.8 : 2.4, HA = 2.4; // دقة صور الأبطال
 const HEROES = {
   hamo: { n: 'حمودة', c: '#ff7a2e', fits: ['بطل المدينة', 'بطل البحر', 'نجم الكرة', 'بطل النجوم الذهبي'], ult: { n: 'بركان حمودة', k: 'rise', t: 'flame', c: ['#ffd25e', '#ff5a1f', '#b3122e'] } },
   loly: { n: 'لولي', girl: 1, c: '#25b9c9', fits: ['أميرة الوردي', 'أميرة البحر', 'أميرة التلج', 'أميرة النجوم الذهبية'], ult: { n: 'إعصار لولي', k: 'spin', t: 'twister', c: ['#d5fbff', '#25b9c9', '#1a5f9c'] } },
@@ -107,7 +107,7 @@ function putWep(c, a, w, i, img, sx, sy, sw, sh, k) {
 }
 function composeHero(w, f, wp) {
   const img = IMG[BASE(w, f)], cw = FW * HS, ch = FH * HS, cv = document.createElement('canvas'); cv.width = cw * 8; cv.height = ch * 4; const c = cv.getContext('2d'), A = HANCH[w][f];
-  for (let i = 0; i < 32; i++) { c.save(); c.beginPath(); c.rect(i % 8 * cw, (i >> 3) * ch, cw, ch); c.clip(); c.translate(i % 8 * cw, (i >> 3) * ch); c.scale(HS, HS); putWep(c, A[i], w, Math.min(2, wp), img, i % 8 * cw, (i >> 3) * ch, cw, ch); c.restore(); }
+  for (let i = 0; i < 32; i++) { c.save(); c.beginPath(); c.rect(i % 8 * cw, (i >> 3) * ch, cw, ch); c.clip(); c.translate(i % 8 * cw, (i >> 3) * ch); c.scale(HS, HS); putWep(c, A[i], w, Math.min(2, wp), img, i % 8 * FW * HA, (i >> 3) * FH * HA, FW * HA, FH * HA); c.restore(); }
   return cv;
 }
 // صورة صغيرة للاختيار

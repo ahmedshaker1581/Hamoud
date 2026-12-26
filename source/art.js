@@ -1,5 +1,6 @@
 // ===== كل الرسومات مرسومة بالكود =====
-const S = 3, BS = 2, BSC = 2.5, FW = 200, FH = 160, OY = 114 / 160, EW = 84, EH = 76, T = 48, INK = '#2a1a3e';
+// الموبايل ذاكرته أقل: دقة الرسومات على قد شاشته بالظبط (الآيفون بيقفل الصفحة لو زادت)
+const PHONE = Math.min(screen.width || 999, screen.height || 999) < 600, S = PHONE ? 2 : 3, BS = PHONE ? 1.5 : 2, BSC = 2.5, FW = 200, FH = 160, OY = 114 / 160, EW = 84, EH = 76, T = 48, INK = '#2a1a3e';
 const TAU = Math.PI * 2;
 function el(c, x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, rot || 0, 0, TAU); }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
@@ -61,12 +62,21 @@ const THEMES = [
 ];
 
 function mkTex(tx, key, w, h, k, draw, shade) { if (tx.exists(key)) return; const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const c = cv.getContext('2d'); c.scale(k, k); c.save(); draw(c, w, h); c.restore(); if (shade) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = lg(c, 0, 0, w * .75, h, 'rgba(255,255,255,.26)', 'rgba(255,255,255,0)', 'rgba(50,5,70,.34)'); c.fillRect(0, 0, w, h); } tx.addCanvas(key, cv); }
+function tile(sc, x, y, w, h, key) {
+  const s = sc.add.tileSprite(x, y, 8, 8, key).setSize(w, h), R = sc.renderer; if (!R.gl) return s;
+  // رسمة واحدة مشتركة لكل القطع، وتتمسح مع آخر قطعة
+  const P = sc.tiles || (sc.tiles = {}), o = P[key] || (P[key] = { t: s.fillPattern, n: 0 }), kill = s.preDestroy; o.n++;
+  if (o.t !== s.fillPattern) { R.deleteTexture(s.fillPattern); s.fillPattern = o.t; s.fillCanvas.width = s.fillCanvas.height = 1; }
+  s.updateTileTexture = s.updateCanvas = function () { this.dirty = false; };
+  s.preDestroy = function () { if (--o.n > 0) this.fillPattern = null; else delete P[key]; kill.call(this); };
+  return s;
+}
 const cutTex = (tx, key, im, w, h, cols, names) => { if (tx.exists(key)) return; const t = im.getContext ? tx.addCanvas(key, im) : tx.addImage(key, im); names.forEach((n, i) => t.add(n, 0, i % cols * w, Math.floor(i / cols) * h, w, h)); };
 function heroTex(scene, key) { if (scene.textures.exists(key)) return; cutTex(scene.textures, key, IMG[key], FW * HS, FH * HS, 8, HERO); const an = scene.anims, mkA = (k, l, fps, rep) => an.create({ key: key + '-' + k, frames: l.map(f => ({ key, frame: f })), frameRate: fps, repeat: rep });
   mkA('idle', HERO.slice(0, 5), 7, -1); mkA('run', HERO.slice(5, 15), 20, -1); mkA('jump', ['jump0', 'jump1'], 10, 0); mkA('fall', ['jump2'], 1, -1); mkA('glide', ['last'], 1, -1); mkA('act', ['act0', 'act1', 'act2', 'act3', 'act4'], 20, 0); mkA('cast', ['cast0', 'cast1', 'cast2'], 14, 0); mkA('hurt', ['hurt'], 1, -1); mkA('win', ['vic', 'vic', 'vic', 'idle1'], 4, -1); mkA('ultc', ['ult0', 'ult0', 'ult1'], 5, 0); mkA('ultr', ['ult2'], 1, -1); }
 const EF = ['w0', 'w1', 'w2', 'w3', 'h0', 'h1', 's0', 's1', 'f0', 'f1', 'd0', 'd1', 'r0', 'r1', 'g0', 'g1', 'p0', 'p1'];
 // وحوش المرحلة بتتحمّل لوحدها عشان الذاكرة
-async function monsters(scene, lv) { lv = LEVELS[lv].art ?? lv; await loadArt(['e' + lv, 'b' + lv]); cutTex(scene.textures, 'e' + lv, IMG['e' + lv], EW * S, EH * S, 6, EF); cutTex(scene.textures, 'b' + lv, IMG['b' + lv], 200 * BSC, 180 * BSC, 4, ['w0', 'w1', 'w2', 'w3', 'a0', 'a1', 'z']); }
+async function monsters(scene, lv) { lv = LEVELS[lv].art ?? lv; await loadArt(['e' + lv, 'b' + lv]); { const m = IMG['e' + lv]; if (S !== 3 && !m.getContext) { const c = document.createElement('canvas'); c.width = EW * 6 * S; c.height = EH * 3 * S; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, c.width, c.height); IMG['e' + lv] = c; } } cutTex(scene.textures, 'e' + lv, IMG['e' + lv], EW * S, EH * S, 6, EF); cutTex(scene.textures, 'b' + lv, IMG['b' + lv], 200 * BSC, 180 * BSC, 4, ['w0', 'w1', 'w2', 'w3', 'a0', 'a1', 'z']); }
 function dropMonsters(scene, lv) { lv = LEVELS[lv].art ?? lv; for (let i = 0; i < LEVELS.length; i++) if (i !== lv) for (const k of ['e', 'b']) if (scene.textures.exists(k + i)) { scene.textures.remove(k + i); delete IMG[k + i]; } }
 function makeTextures(scene) {
   const tx = scene.textures;
@@ -164,8 +174,8 @@ function themeTextures(scene, only) {
   const mk = (key, w, h, draw, k) => mkTex(tx, key, w, h, k || S, draw, false);
   { const i = only, t = THEMES[i];
     mk('sky' + i, 256, 256, (c, w, h) => paintSky(c, t, w, h), 1);
-    for (const k of ['cl', 'far', 'mid', 'near']) mk(k + i, BGW, BGH, c => paintLayer(c, t, i, k), k === 'cl' ? 1.5 : BS);
-    mk('dirt' + i, 192, 192, c => paintDirt(c, t, i, 192), 2); mk('top' + i, 192, 32, c => paintTop(c, t, i, 192), 3);
+    for (const k of ['cl', 'far', 'mid', 'near']) mk(k + i, BGW, BGH, c => paintLayer(c, t, i, k), k === 'cl' ? 1.25 : BS);
+    mk('dirt' + i, 192, 192, c => paintDirt(c, t, i, 192), 2); mk('top' + i, 192, 32, c => paintTop(c, t, i, 192), S);
     mk('pc' + i, 260, 120, c => { PB.R = bgr(i + 5); const d = t.night || t.fx === 'rain' || i === 3 || i === 8 || i === 11 || i === 20, W = d ? mixc(t.sky[1], t.sky[2], .35) : '#ffffff', sh = mixc(t.sky[1], d ? t.sky[0] : t.sky[2], .3); c.save(); c.translate(130, 0); PB.cloud(c, PB.R, 0, 108, .95, d ? [mixc(sh, t.sky[0], .3), sh, mixc(sh, W, .55), mixc(sh, W, .8)] : [mixc(sh, W, .3), mixc(sh, W, .62), mixc(W, t.sky[2], .12), W]); c.restore(); }, 2);
     mk('pit' + i, 96, 60, c => { c.fillStyle = t.pit; c.beginPath(); c.moveTo(0, 60); c.lineTo(0, 10); for (let k = 0; k < 4; k++) c.quadraticCurveTo(k * 24 + 12, k % 2 ? 20 : 0, k * 24 + 24, 10); c.lineTo(96, 60); c.fill(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 10); for (let k = 0; k < 4; k++) c.quadraticCurveTo(k * 24 + 12, k % 2 ? 20 : 0, k * 24 + 24, 10); c.stroke(); });
   }

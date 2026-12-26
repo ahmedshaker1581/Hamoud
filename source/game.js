@@ -38,19 +38,19 @@ class Play extends Phaser.Scene {
     this.bg = this.add.image(0, 0, 'sky' + tn).setScrollFactor(0).setDepth(-50);
     this.stars = null; if (!this.th.sun && (ti === 3 || ti === 2 || ti === 8 || this.th.night)) { const g = this.add.graphics().setScrollFactor(0).setDepth(-49), r = rng(9); for (let i = 0; i < 90; i++) { g.fillStyle(0xffffff, .25 + r() * .7); g.fillCircle((r() - .5) * 1500, (r() - .7) * 560, .7 + r() * 1.5); } if (ti !== 2) { g.fillStyle(0xfff3c9, .12); g.fillCircle(230, -150, 78); g.fillStyle(0xfff3c9, 1); g.fillCircle(230, -150, 46); g.fillStyle(0xe9d8a0, 1); g.fillCircle(216, -162, 9); g.fillCircle(246, -138, 12); g.fillCircle(240, -170, 5); } this.stars = g; }
     if (!this.stars && !this.th.ice && !this.th.fx?.match(/rain|bub/) && (ti === 0 || ti === 1 || ti === 6 || ti === 7 || this.th.sun)) { this.sun = this.add.graphics().setScrollFactor(0).setDepth(-49); for (const [r, a] of [[110, .12], [80, .18], [50, 1]]) { this.sun.fillStyle(ti === 1 ? 0xffe08a : 0xfff6cf, a); this.sun.fillCircle(ti === 1 ? -180 : 240, ti === 1 ? 10 : -140, r); } this.stars = this.sun; }
-    this.par = [['cl', .05, -48.6], ['far', .12, -48], ['mid', .22, -47.5], ['near', .36, -47]].map(([k, f, d]) => { const s = this.add.tileSprite(0, 0, 100, 420, k + tn).setScrollFactor(0).setDepth(d).setOrigin(.5, 1); s.sc = k === 'cl' ? 1.5 : BS; s.tileScaleX = s.tileScaleY = 1 / s.sc; s.f = f; return s; });
+    this.par = [['cl', .05, -48.6], ['far', .12, -48], ['mid', .22, -47.5], ['near', .36, -47]].map(([k, f, d]) => { return { k: k + tn, f, d, im: [], y: 0 }; });
     this.clouds = this.th.kind === 'cave' || ti === 5 ? [] : [0, 1, 2, 3].map(i => { const q = this.add.image(0, 0, 'pc' + tn).setScale([.5, .34, .42, .3][i]).setScrollFactor(0).setDepth(-48.5).setAlpha(this.th.fx === 'rain' || this.th.night ? .6 : .85); q.o = i; return q; });
     this.roof = this.th.kind === 'cave' ? this.add.rectangle(0, 0, 10, 10, parseInt(this.th.far.slice(1), 16)).setScrollFactor(0).setDepth(-48).setOrigin(.5, 0) : null;
     // أرض
     this.solid = this.physics.add.staticGroup(); this.plats = this.physics.add.staticGroup(); this.crateG = this.physics.add.staticGroup(); this.baskG = this.physics.add.staticGroup();
-    const pit = this.add.tileSprite(this.W / 2, WH - 18, this.W + 1200, 60, 'pit' + tn).setDepth(12).setAlpha(.92); pit.tileScaleX = pit.tileScaleY = 1 / S; this.pit = pit; this.add.rectangle(this.W / 2, WH + 9, this.W + 1200, 420, parseInt(this.th.pit.slice(1), 16)).setOrigin(.5, 0).setDepth(12);
+    const pit = tile(this, this.W / 2, WH - 18, this.W + 1200, 60, 'pit' + tn).setDepth(12).setAlpha(.92); pit.tileScaleX = pit.tileScaleY = 1 / S; this.pit = pit; this.add.rectangle(this.W / 2, WH + 9, this.W + 1200, 420, parseInt(this.th.pit.slice(1), 16)).setOrigin(.5, 0).setDepth(12);
     const gfx = this.add.graphics().setDepth(3);
     b.segs.forEach((s, si) => {
       const x = s.x * T, y = s.top * T, w = s.w * T, h = WH - y + 40, r = this.add.rectangle(x + w / 2, y + h / 2, w, h).setVisible(false); this.physics.add.existing(r, true); r.seg = s; this.solid.add(r);
-      const hv = h + 420, d = this.add.tileSprite(x, y, w, hv, 'dirt' + tn).setOrigin(0).setDepth(1); d.tileScaleX = d.tileScaleY = 1 / 2; d.tilePositionX = x * 2;
+      const hv = h + 420, d = tile(this, x, y, w, hv, 'dirt' + tn).setOrigin(0).setDepth(1); d.tileScaleX = d.tileScaleY = 1 / 2; d.tilePositionX = x * 2;
       this.add.image(x, y, 'deep').setOrigin(0).setDisplaySize(w, h).setDepth(2); this.add.rectangle(x, y + h, w, 420, 0x1e0532, .55).setOrigin(0).setDepth(2);
       gfx.fillStyle(0x000000, .12); gfx.fillRect(x, y, 7, hv); gfx.fillRect(x + w - 7, y, 7, hv); gfx.lineStyle(2.4, 0x2a1a3e, 1); gfx.lineBetween(x, y, x, y + hv); gfx.lineBetween(x + w, y, x + w, y + hv);
-      const t = this.add.tileSprite(x - 3, y - 2, w + 6, 32, 'top' + tn).setOrigin(0).setDepth(4); t.tileScaleX = t.tileScaleY = 1 / S;
+      const t = tile(this, x - 3, y - 2, w + 6, 32, 'top' + tn).setOrigin(0).setDepth(4); t.tileScaleX = t.tileScaleY = 1 / S;
       this.decor(s, si, ti);
     });
     // عناصر
@@ -60,7 +60,7 @@ class Play extends Phaser.Scene {
       const x = o.x * T + T / 2, y = o.y * T, gy = y - T / 2;
       switch (o.k) {
         case 'coin': { this.coinTotal++; const c = this.item(x, gy, 'coin', 'coin', 30, 38); c.ph = o.x * .5; break; }
-        case 'plat': { const w = o.w * T, px = o.x * T, ts = this.add.tileSprite(px, y, w, 22, ti === 4 || ti === 7 ? 'plankc' : 'plank').setOrigin(0).setDepth(4); ts.tileScaleX = ts.tileScaleY = 1 / S; const r = this.add.rectangle(px + w / 2, y + 8, w, 16).setVisible(false); this.physics.add.existing(r, true); r.body.checkCollision.down = r.body.checkCollision.left = r.body.checkCollision.right = false; this.plats.add(r); r.body.checkCollision.down = r.body.checkCollision.left = r.body.checkCollision.right = false; break; }
+        case 'plat': { const w = o.w * T, px = o.x * T, ts = tile(this, px, y, w, 22, ti === 4 || ti === 7 ? 'plankc' : 'plank').setOrigin(0).setDepth(4); ts.tileScaleX = ts.tileScaleY = 1 / S; const r = this.add.rectangle(px + w / 2, y + 8, w, 16).setVisible(false); this.physics.add.existing(r, true); r.body.checkCollision.down = r.body.checkCollision.left = r.body.checkCollision.right = false; this.plats.add(r); r.body.checkCollision.down = r.body.checkCollision.left = r.body.checkCollision.right = false; break; }
         case 'crate': { const c = this.im(x, gy, 'crate').setDepth(5); this.physics.add.existing(c, true); c.body.setSize(T, T); c.body.reset(x, gy); this.crateG.add(c); c.body.setSize(T, T); c.body.position.set(x - 24, gy - 24); c.body.updateCenter(); this.physics.world.staticTree.remove(c.body); this.physics.world.staticTree.insert(c.body); c.gx = o.x; c.gy = o.y; this.crates.set(o.x + ',' + o.y, c); break; }
         case 'basket': { const c = this.im(x, y - 24 + 26 - 75, 'basket0').setDepth(5); const q = this.add.rectangle(x, y - 24, 50, 46).setVisible(false); this.physics.add.existing(q, true); this.baskG.add(q); q.im = c; q.c = o.c; c.y0 = c.y; this.tweens.add({ targets: c, angle: { from: -2, to: 2 }, duration: 1500, yoyo: true, repeat: -1, ease: 'sine.inOut' }); break; }
         case 'spike': { for (let i = 0; i < o.w * 2; i++) this.im(o.x * T + 12 + i * 24, y - 12, 'spike').setDepth(2); const r = this.add.rectangle(o.x * T + o.w * T / 2, y - 9, o.w * T - 14, 16).setVisible(false); this.physics.add.existing(r, true); this.hz.add(r); (o.seg.sp = o.seg.sp || []).push([o.x * T, (o.x + o.w) * T]); break; }
@@ -92,7 +92,7 @@ class Play extends Phaser.Scene {
     ph.overlap(p, this.items, (a, i) => this.take(i)); ph.overlap(p, this.eg, (a, e) => this.touch(e)); ph.overlap(p, this.hz, () => this.hurt()); ph.overlap(p, this.shots, (a, w) => { if (w.ball ? w.active : this.p.y > w.y - 40) this.hurt(w.x); });
     // كاميرا
     this.fit(); this.cameras.main.startFollow(p, false, .12, .09); this.cameras.main.centerOn(sx, sy); this.cameras.main.fadeIn(350, 20, 10, 30);
-    this.events.once('shutdown', () => { this.checks = []; });
+    const fxCam = this.cameras.main; this.events.once('shutdown', () => { this.checks = []; if (fxCam.postPipelines) fxCam.resetPostPipeline(true); });
     this.tag = this.add.text(p.x, p.y - 92, HNAME(this.who) || HEROES[this.who].n, { fontFamily: 'Lalezar', fontSize: '40px', color: HEROES[this.who].c, stroke: INK, strokeThickness: 9 }).setOrigin(.5).setScale(.58).setDepth(20).setVisible(!this.demo); this.tagW = this.who;
     if (this.demo) { p.setVisible(false); this.sh.setVisible(false); this.cameras.main.stopFollow(); this.camx = 500; }
     else { UI.hud(this); Snd.play(ti); if (this.cp < 0 && !this.t0) UI.banner(L.name, L.mode ? L.t : TALE[this.own[0]].t + ' · ' + (this.own[1] + 1) + ' من 3'); }
@@ -135,7 +135,7 @@ class Play extends Phaser.Scene {
     { const v = h / cam.zoom, ex = Math.max(0, v - WH), css = cam.zoom / dpr(); this.exB = Math.min(ex, Math.max(0, 245 * (Save.d.bs || 100) / 100 / css - 150)); this.exT = ex - this.exB; }
     const vw = this.vw = w / cam.zoom, vh = this.vh = h / cam.zoom, cx = w / 2, cy = h / 2;
     this.bg.setPosition(cx, cy).setDisplaySize(vw + 4, vh + 4); if (this.stars) this.stars.setPosition(cx, cy);
-    this.par.forEach(s => { s.setPosition(cx, cy + vh / 2 - this.exB).setSize(vw + 4, 414); });
+    this.par.forEach(s => { s.y = cy + vh / 2 - this.exB + 3; const n = Math.ceil(vw / BGW) + 1; while (s.im.length < n) s.im.push(this.add.image(0, 0, s.k).setOrigin(0, 1).setScrollFactor(0).setDepth(s.d)); s.im.forEach((q, i) => q.setVisible(i < n).setDisplaySize(BGW + .8, BGH)); s.x0 = cx - vw / 2 - 2; });
     if (this.roof) this.roof.setPosition(cx, cy - vh / 2).setSize(vw + 4, Math.max(0, vh - this.exB - 413));
     this.bounds();
   }
@@ -144,7 +144,7 @@ class Play extends Phaser.Scene {
 
   update(_, dms) {
     const dt = Math.min(dms, 50) / 1000, cam = this.cameras.main; this.time_ += dt; const t = this.time_;
-    this.par.forEach(s => { s.tilePositionX = (cam.scrollX * s.f + (s.f < .1 ? t * 5 : 0)) * s.sc; s.tilePositionY = 3 * s.sc; }); this.pit.tilePositionX = t * 50; this.pit.y = WH - 18 + Math.sin(t * 1.6) * 3;
+    this.par.forEach(s => { const o = ((cam.scrollX * s.f + (s.f < .1 ? t * 5 : 0)) % BGW + BGW) % BGW; s.im.forEach((q, i) => q.setPosition(s.x0 - o + i * BGW, s.y)); }); this.pit.tilePositionX = t * 50; this.pit.y = WH - 18 + Math.sin(t * 1.6) * 3;
     if (this.shafts) { const w = this.vw + 400; this.shafts.forEach(q => { q.x = this.scale.width / 2 - w / 2 + ((q.o * w / 4 - cam.scrollX * .2) % w + w) % w; q.y = this.scale.height / 2 - this.vh / 2 - 30; }); this.mist.forEach(q => { q.x = this.scale.width / 2 - w / 2 + ((q.o * w / 4 + t * 9 - cam.scrollX * .45) % w + w) % w; q.y = this.scale.height / 2 + this.vh / 2 - this.exB - 120 - (q.o % 2) * 60; }); }
     // لو الجهاز تعب، الجودة بتنزل لوحدها
     if (!Save.d.q && !this.demo && t > 2) { this.fa = (this.fa || dms) * .97 + dms * .03; if (this.fa > 27 && AQ > 0) { AQ--; this.fa = 16; this.post(); } }
