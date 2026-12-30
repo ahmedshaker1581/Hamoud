@@ -46,7 +46,7 @@ const UI = {
     $('#wd').innerHTML = '<b>' + SKL[w].al + ':</b> ' + SKL[w].ha.split(': ')[1] + '<br><b>' + SKL[w].pl + ':</b> ' + SKL[w].hp; $('#fits').innerHTML = FITS[w].map((f, i) => `<button data-fit="${i}" aria-pressed="${(Save.d.fit[w] || 0) === i}">${f}</button>`).join('');
     $('#weps').innerHTML = WEP[w].map((q, i) => `<button data-wep="${i}" aria-pressed="${WI(w) === i}"><img alt="" src="${this.wicon(w, i)}">${q.n}</button>`).join('');
   },
-  wicon(w, i) { this.wi = this.wi || {}; const k = w + i; if (!this.wi[k]) { const v = document.createElement('canvas'); v.width = v.height = 132; const c = v.getContext('2d'); c.translate(34, 98); c.scale(1.55, 1.55); c.rotate(-Math.PI / 4); drawWeapon(c, w, i); this.wi[k] = v.toDataURL(); } return this.wi[k]; },
+  wicon(w, i) { this.wi = this.wi || {}; const k = w + i; if (!IMG['w_' + k]) return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; if (!this.wi[k]) { const v = document.createElement('canvas'); v.width = v.height = 132; const c = v.getContext('2d'); c.translate(34, 98); c.scale(1.55, 1.55); c.rotate(-Math.PI / 4); drawWeapon(c, w, i); this.wi[k] = v.toDataURL(); } return this.wi[k]; },
   async step(d) { const i = (HKEYS.indexOf(Save.d.who) + d + HKEYS.length) % HKEYS.length, w = HKEYS[i];  this.who(w); },
   // الحكاية قبل كل مرحلة، واللعبة بتجهّز وراها
   async story(lv) { this.lv = lv; const L = LEVELS[lv]; if (L.mode) { $('#sh').textContent = L.t; $('#sp').innerHTML = `<p>${L.s}</p>`; this.show('story'); this.portraits(); this.pre = Promise.all([monsters(this.scene(), lv), this.dress(this.scene())]).catch(() => 0); return; } const [w, n] = OWN[lv];
@@ -96,7 +96,7 @@ const UI = {
 };
 if (!HEROES[Save.d.who]) Save.d.who = 'hamo';
 const stars = a => `<span class="sts">${[0, 1, 2].map(i => `<i class="${a && a[i] ? 'f' : ''}"></i>`).join('')}</span>`;
-const SHOTI = { wall: 'flame', falcon: 'falc0', pyra: 'pyr', split: 'arrow', sun: 'sunx', poison: 'vial', snow: 'snowb', roar: 'arcw', storm: 'cloudy', hose: 'drop1', hole: 'vort', gate: 'moonx', fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi', bees: 'bee1', notes: 'note', arrows: 'arrow', nova: 'novao' };
+const SHOTI = { wall: 'flame', falcon: 'falc0', pyra: 'pyr', split: 'arrow', sun: 'sunx', poison: 'vial', snow: 'snowb', roar: 'arcw', storm: 'cloudy', rain: 'wp_farida0', hole: 'vort', moon: 'moonx', fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi', bees: 'bee1', notes: 'note', arrows: 'arrow', nova: 'novao' };
 const kcC = {}; function kc(i) { if (kcC[i] === undefined) { const b = new LB(); LEVELS[i].build(b); kcC[i] = b.o.filter(o => o.k === 'kahk').length; } return kcC[i]; }
 function size() { const v = window.visualViewport, w = Math.round(document.documentElement.clientWidth || innerWidth), h = Math.round(Math.max(innerHeight, v && v.scale === 1 ? v.height : 0)); document.body.classList.toggle('port', w / h < 1.2); document.body.classList.toggle('big', Math.min(w, h) >= 600); document.body.style.height = h + 'px'; return [w, h]; }
 function dpr() { return Math.min(window.devicePixelRatio || 1, (PHONE ? [1.35, 1.75, 2] : [1.35, 2, 2.4])[QL()]); }
@@ -142,3 +142,5 @@ if (!document.documentElement.requestFullscreen) document.querySelectorAll('[dat
 
 // زر أو سحبة الرجوع بتاعت الموبايل: بترجع جوه اللعبة بدل ما تقفلها
 { let armed = 0; const arm = () => { if (!armed) { armed = 1; try { history.pushState({ g: 1 }, ''); } catch (e) {} } }; document.addEventListener('pointerup', () => { if (UI.cur() !== 'title') arm(); }); addEventListener('popstate', () => { armed = 0; if (UI.cur() === 'title') return; UI.goback(); if (UI.cur() !== 'title') arm(); }); }
+
+if (/github\.io$/.test(location.hostname)) { let v0 = null, up = 0, last = 0; const ver = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => (/ahram-[0-9a-f]{8}/.exec(t) || [])[0]).catch(() => null), chk = async () => { if (Date.now() - last < 20000) return; last = Date.now(); const v = await ver(); if (!v) return; if (!v0) v0 = v; else if (v !== v0) up = 1; }; chk(); document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); }); setInterval(chk, 120000); setInterval(() => { const s = UI.scene && UI.scene(); if (up && !document.hidden && s && s.demo && !Net.on && UI.cur() === 'title') { up = 0; location.reload(); } }, 1500); }

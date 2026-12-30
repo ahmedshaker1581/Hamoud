@@ -25,7 +25,7 @@ const HINTS = {
   juice: 'عصير القصب: سرعة وقوة 8 ثواني!', shield: 'الكركديه: فقاعة تحميك من ضربة', boss: 'الزعيم قدامك! اهرب منه، ولما يدوخ نطّ فوقه أو اضربه بكل قوتك', bee: 'الطاير ده بينقضّ عليك، نطّ عليه وهو نازل', cannon: 'المدفع بيضرب كور، نطّ من فوقها أو اضربها', ice: 'الأرض تلج وبتزحلق! فرمل بدري'
 };
 
-class Boot extends Phaser.Scene { constructor() { super('boot'); } create() { this.add.text(0, 0, ''); loadArt().then(() => this.go()); } async go() { try { await document.fonts.load('40px Lalezar', '؟'); } catch (e) {} makeTextures(this); cTextures(this); xTextures(this); mTextures(this); UI.ok = 1; await monsters(this, 0); this.scene.start('play', { lv: 0, demo: true }); UI.show('title'); UI.portraits(); } }
+class Boot extends Phaser.Scene { constructor() { super('boot'); } create() { this.add.text(0, 0, ''); loadArt().then(() => this.go()); } async go() { try { await document.fonts.load('40px Lalezar', '؟'); } catch (e) {} makeTextures(this); cTextures(this); xTextures(this); mTextures(this); bTextures(this); UI.ok = 1; await monsters(this, 0); this.scene.start('play', { lv: 0, demo: true }); UI.show('title'); UI.portraits(); UI.keys(); } }
 
 class Play extends Phaser.Scene {
   constructor() { super('play'); }
