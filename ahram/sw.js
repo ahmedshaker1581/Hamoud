@@ -1,4 +1,4 @@
-const C='ahram-879a7c3d';
+const C='ahram-0b7a480c';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.json','abtal4-192.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('ahram-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>e.waitUntil(caches.open(C).then(async c=>{for(const u of e.data){try{if(!await c.match(u))await c.add(u)}catch(_){}}})));
