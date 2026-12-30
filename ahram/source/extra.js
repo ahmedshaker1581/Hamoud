@@ -6,8 +6,8 @@ const PERK = { 2: 'الضربات أسرع', 3: 'المهارة التالتة �
 function gainXP(w, n) { const a = hlv(w); Save.d.hx[w] = hxp(w) + n; const b = hlv(w); if (b > a) { Snd.fx('win'); UI.toast(HEROES[w].n + ' وصل مستوى ' + b + ': ' + PERK[b]); UI.keys(); } return b > a; }
 // المهارة التالتة لكل بطل
 const S3K = {
-  hamo: ['درع نار', 'كور نار بتلف حواليه وتحرق اللي يقرّب'], oday: ['سلسلة برق', 'برق بينطّ من وحش لوحش'], farida: ['درع نور', 'محدش يقدر يأذيها 5 ثواني'], hana: ['تنويم', 'الوحوش بتنام 5 ثواني']
-}, S3I = { hamo: 'flame', oday: 'bolt', farida: 'orb', hana: 'note' }, S3CD = 14;
+  hamo: ['خطوات نار', 'كل خطوة بتسيب نار وراه 6 ثواني'], oday: ['حيطة الأسد', 'درع عملاق بيمشي ويزق الوحوش قدامه'], farida: ['وحوش لعملات', 'أقرب 5 وحوش بيتحولوا لعملات'], hana: ['توأم الضل', 'توأم ليها بتضرب سهام 7 ثواني']
+}, S3I = { hamo: 'flame', oday: 'disc', farida: 'coin', hana: 'arrow' }, S3CD = 14;
 // المرافقين
 const PET = { hamo: ['شبل', '#ffc04a', '#b8481c', 'lion'], oday: ['صقر', '#7a5a3a', '#ffd21f', 'bird'], farida: ['ضيّ', '#ffe27a', '#fffbe0', 'bug'], hana: ['بسبوسة', '#e8c8ff', '#ffffff', 'cat'] };
 function star8(c) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4 : 9; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); fs(c, '#fffdf0', 1.2); }
@@ -121,7 +121,7 @@ Object.assign(Play.prototype, {
     const sc = this.cx < end ? 172 * (.92 + Save.d.diff * .06) : 0; this.cx = Math.min(end, this.cx + sc * dt); const top = WH - this.vh + this.exB, vy0 = Math.max(top, -this.exT); cam.setScroll(this.cx + this.vw / 2 - cam.width / 2, vy0 + this.vh / 2 - cam.height / 2); this.face = 1; this.air = 0;
     const ax = sc ? In.ax || (In.r ? 1 : 0) - (In.l ? 1 : 0) : Math.max(.55, In.ax || 0), ay = In.ay || (In.dn ? 1 : 0) - (In.j ? 1 : 0); b.setAllowGravity(false); b.setVelocity(sc + (this.stun > 0 ? 0 : ax * 270), this.stun > 0 ? 0 : ay * 290); const xa = this.cx + 40, xb = this.cx + this.vw - 70, ya = Math.max(vy0 + 70, 60), yb = WH - 90; if (p.x > xb) { p.x = xb; } if (p.y < ya) p.y = ya; if (p.y > yb) p.y = yb;
     if (p.x < xa - 30) { this.inv = 0; this.hurt(); if (this.dead) return; b.reset(this.cx + 160, 210); this.inv = 2; this.stun = 0; }
-    if (In.ap) { In.ap = 0; if (this.cd <= 0) { this.act = A.t; this.cd = A.cd; this.slash(WEP[this.who][WI(this.who)].c); Snd.fx('dash'); } } if (this.act > 0) this.strike(A); this.pcd = Math.max(0, this.pcd - dt); this.cast = Math.max(0, this.cast - dt); if (In.pp) { In.pp = 0; if (this.pcd <= 0) { this.fire(); this.pcd *= .6; } } In.jp = 0; if (In.sk) { In.sk = 0; this.skill3(); } if (In.up) { In.up = 0; if (this.en100 >= 100) return this.ultGo(); }
+    if (In.ap) { In.ap = 0; if (this.cd <= 0) { this.act = A.t; this.cd = A.cd; this.actStart(A, false); Snd.fx('dash'); } } if (this.act > 0) this.strike(A); this.pcd = Math.max(0, this.pcd - dt); this.cast = Math.max(0, this.cast - dt); if (In.pp) { In.pp = 0; if (this.pcd <= 0) { this.fire(); this.pcd *= .6; } } In.jp = 0; if (In.sk) { In.sk = 0; this.skill3(); } if (In.up) { In.up = 0; if (this.en100 >= 100) return this.ultGo(); }
     this.carpet.setPosition(p.x + 4, p.y + 42).setAngle(b.velocity.y * .02).setScale(.9 / S, (.9 + Math.sin(this.time_ * 9) * .12) / S); if (Math.random() < .4) this.fx.gold.emitParticleAt(p.x - 50, p.y + 44, 1);
   },
   xKill(e) { if (this.demo || this.quiet) return; gainXP(this.who, e.mhp > 1 ? 9 : 5); },

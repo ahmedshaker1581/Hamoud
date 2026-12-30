@@ -65,7 +65,7 @@ const TALE = {
   farida: { t: 'أبطال الأهرامات', s: 'الفرعون صحي من نومه وخد مفتاح الشمس، والأهرامات ضلمت. ليانا رفعت عصايتها وقالت: النور هيرجع الليلة.' }
 }; for (const k in TALE) Object.assign(TALE[k], { lv: TLV, q: TQ, e: TE });
 const OWN = new Proxy([], { get: (t, p) => typeof p === 'string' && +p >= 0 && +p < 6 ? [Save.d.who, +p] : undefined });
-const openLv = l => { if (!OWN[l]) return LEVELS[l].mode !== 'final' || talesDone() >= HKEYS.length || !!Save.d.fin; return !l || !!Save.d.st[l - 1]; };
+const openLv = () => true;
 // سلال الهدايا: بتتحط لوحدها فوق المساحات الفاضية
 function placeBaskets(b, lv) {
   const kinds = ['grow', 'coins', 'grow', 'heart', 'coins', 'grow', 'chili', 'coins', 'grow', 'shieldp', 'juice']; let n = lv * 3;

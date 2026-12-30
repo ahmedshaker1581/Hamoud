@@ -1,5 +1,5 @@
 // ===== أصوات الأبطال =====
-const LINES = {hamo: ['خد دي!', 'بركان آنس!', 'أول واحد دايمًا!'], hana: ['في الهدف!', 'مطر السهام!', 'السهم عارف طريقه!'], oday: ['في لمحة!', 'صواعق زين!', 'أسرع من البرق!'], farida: ['نور!', 'شعاع ليانا!', 'الأهرامات نوّرت!']}, LI = { hit: 0, ult: 1, win: 2 };
+const LINES = {hamo: ['خد دي!', 'سيف العمالقة!', 'أول واحد دايمًا!'], hana: ['في الهدف!', 'عين الشمس!', 'السهم عارف طريقه!'], oday: ['في لمحة!', 'عصر التلج!', 'أسرع من البرق!'], farida: ['نور!', 'خسوف القمر!', 'الأهرامات نوّرت!']}, LI = { hit: 0, ult: 1, win: 2 };
 const Rec = {
   buf: {}, db: null,
   open() { return this.db || (this.db = new Promise((ok, no) => { const q = indexedDB.open('ahram-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onsuccess = () => ok(q.result); q.onerror = no; })); },

@@ -96,7 +96,7 @@ const UI = {
 };
 if (!HEROES[Save.d.who]) Save.d.who = 'hamo';
 const stars = a => `<span class="sts">${[0, 1, 2].map(i => `<i class="${a && a[i] ? 'f' : ''}"></i>`).join('')}</span>`;
-const SHOTI = { fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi', bees: 'bee1', notes: 'note', arrows: 'arrow', nova: 'novao' };
+const SHOTI = { wall: 'flame', falcon: 'falc0', pyra: 'pyr', split: 'arrow', sun: 'sunx', poison: 'vial', snow: 'snowb', roar: 'arcw', storm: 'cloudy', hose: 'drop1', hole: 'vort', gate: 'moonx', fist: 'fist', twister: 'twister', rock: 'lava', stars: 'star', disc: 'disc', laser: 'beam', bubbles: 'bub', quake: 'shock', shards: 'shardi', bees: 'bee1', notes: 'note', arrows: 'arrow', nova: 'novao' };
 const kcC = {}; function kc(i) { if (kcC[i] === undefined) { const b = new LB(); LEVELS[i].build(b); kcC[i] = b.o.filter(o => o.k === 'kahk').length; } return kcC[i]; }
 function size() { const v = window.visualViewport, w = Math.round(document.documentElement.clientWidth || innerWidth), h = Math.round(Math.max(innerHeight, v && v.scale === 1 ? v.height : 0)); document.body.classList.toggle('port', w / h < 1.2); document.body.classList.toggle('big', Math.min(w, h) >= 600); document.body.style.height = h + 'px'; return [w, h]; }
 function dpr() { return Math.min(window.devicePixelRatio || 1, (PHONE ? [1.35, 1.75, 2] : [1.35, 2, 2.4])[QL()]); }
