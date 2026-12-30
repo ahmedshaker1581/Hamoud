@@ -1,0 +1,5 @@
+const C='ahram-3201bfae';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.json','icon-192.png'])).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('ahram-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('message',e=>e.waitUntil(caches.open(C).then(async c=>{for(const u of e.data){try{if(!await c.match(u))await c.add(u)}catch(_){}}})));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;if(!u.pathname.includes('/ahram/')&&u.hostname.endsWith('github.io'))return;if(u.pathname.includes('/gfx/'))e.respondWith(caches.open(C).then(async c=>await c.match(e.request)||fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r})));else e.respondWith(fetch(e.request).then(r=>{const q=r.clone();if(r.ok)caches.open(C).then(c=>c.put(e.request,q));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))))});
